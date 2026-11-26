@@ -24,5 +24,11 @@
     "fetchedAt": "2026-11-23T15:20:15+00:00",
     "sha256": "56f12881d1209271ec75135840a8004b98a2e4329b6a81eb38f5d0062e6ffa7d",
     "contentType": "text/html; charset=UTF-8"
+  },
+  "nu_eligibility_criteria.html": {
+    "url": "https://nu.edu.pk/Admissions/EligibilityCriteria",
+    "fetchedAt": "2026-11-26T14:06:04+00:00",
+    "sha256": "b7daf548c9c8e7be3b4af396175aaa5e10aa62ac1e84afda7879d2f10ee62058",
+    "contentType": "text/html"
   }
 }

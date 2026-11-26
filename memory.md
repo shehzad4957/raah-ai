@@ -54,7 +54,11 @@
   `.env`; the user is revoking it. Gate 3b: one connectivity call succeeded (7 in / 1 out / 98 thinking tokens, ~$0.0009).
   Gate 3c-prep: cost controls (D-039) — per-operation thinking levels, usage ledger incl. OCR/search/thinking, $0.75 run cap,
   truncation handling; retries moved from the SDK into `attempt_call`. Python tests 503 passed. Duplicate decisions D-021..D-026
-  (2026-11-23 set) renumbered D-033..D-038. Next: confirm the output price, then Gate 3c-a (A/B MEDIUM vs LOW) on approval.
+  (2026-11-23 set) renumbered D-033..D-038. Initial commit 4b33645.
+- 2026-11-26: prices verified by the user ($1.50 in / $9.00 out, global). Hard evaluation page fetched (FAST-NUCES eligibility,
+  no AI) and labelled as DRAFT `evaluation/datasets/v1/drafts/nu-bs-computing.json` — awaiting user review. Added: AND/OR grouping
+  score, `sectionHeadings` filter, `--suite extraction-ab` with a shared $0.60 total cap. Python tests 518 passed.
+  Next: user reviews the labels -> merge the case -> Gate 3c-a (12 calls). PROFILE_1/2 and Cloud Run not approved.
 - Open: Phase 12 deployment (Cloud Run, service account with roles/aiplatform.user). Evaluation accounts `eval-*@example.com` / `ui-*@example.com` exist in `RaahAi` (dev data, safe to delete on request).
 
 ## Known issues

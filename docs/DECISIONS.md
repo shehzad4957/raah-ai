@@ -266,8 +266,11 @@
 - Run cap `LLM_MAX_RUN_COST_USD` (default $0.75): before every attempt, spend so far + open reservations + that attempt's worst case
   (pessimistic 2.5 chars/token input, full `max_output_tokens` output, image/grounding allowances) must stay within the cap, else the
   call is not sent (`RunBudgetExceededError`); extraction and search add honest notes.
-- Prices are settings (`LLM_PRICE_INPUT_PER_MILLION` 1.50, `LLM_PRICE_OUTPUT_PER_MILLION` 9.00, Standard PayGo, global). The output
-  price could not be read from the live pricing page automatically (2026-11-26); it must be confirmed before live runs.
+- Prices are settings (`LLM_PRICE_INPUT_PER_MILLION` 1.50, `LLM_PRICE_OUTPUT_PER_MILLION` 9.00, Standard PayGo, global), verified
+  by the user on the live Vertex AI pricing page on 2026-11-26. Non-global endpoints cost about 10% more, so `global` is kept.
+- Evaluation A/B (`--suite extraction-ab`): all thinking levels share ONE ledger whose cap is the total for the comparison
+  (`--total-cap`, default $0.60, at most $1.00); levels alternate per document; the first refused call stops the comparison.
+  The scorer also checks AND/OR grouping (pairs of matched conditions must be in the same OR group exactly when gold says so).
 - Observability without a schema change: one JSON log line per attempt (logger `raah.ai_usage`, counts only — no prompt, document
   text, quotes, URLs or student values; enforced by a test) and one `ai_usage` step per run in the trace shown on the Agent Execution
   screen. Evaluation reports add per-case attempts, repair rate and the ledger summary (needed for Gate 3c-a).

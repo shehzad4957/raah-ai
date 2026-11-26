@@ -41,8 +41,9 @@ A budget only alerts; it does not cap or stop spending.
 
 | Item | Value | Status |
 |---|---|---|
-| Input, Standard PayGo, global | $1.50 / 1M tokens | From Google pricing-page search results; page not readable automatically |
-| Output incl. thinking, Standard PayGo, global | $9.00 / 1M tokens | **Unverified** — the live [pricing page](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing) could not be read automatically on 2026-11-26 (JavaScript-rendered); confirm in a browser before live runs |
+| Input, Standard PayGo, global | $1.50 / 1M tokens | **Verified** by the user on the live [pricing page](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing), 2026-11-26 |
+| Output incl. thinking, Standard PayGo, global | $9.00 / 1M tokens | **Verified** by the user on the live [pricing page](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing), 2026-11-26 (the page could not be read automatically) |
+| Non-global (regional / multi-region) | about 10% more | Reason to keep `global` |
 | Grounding with Google Search | 5,000 queries/month free, then $14 / 1,000 | From search results; unverified |
 | `gemini-3.5-flash` lifecycle | Released 2026-05-19; retirement "May 19, 2027 or later"; no replacement listed | Verified on the [model versions page](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions), 2026-11-26 |
 | Standard PayGo locations | `global`, `us`, `eu` | Verified on the [Gemini 3.5 Flash model page](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash) |

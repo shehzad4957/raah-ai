@@ -1,0 +1,64 @@
+{
+  "reviewStatus": "DRAFT — awaiting user review (2026-11-26). Not loaded by any suite until merged into opportunities.json.",
+  "why": "Hard case for the Gate 3c-a A/B: (1) an OR whose second branch sits in a separate section ('Computing Domain:'), easy to miss; (2) a date that is NOT a deadline ('Last Updated on: 10-Aug-2026') that must stay null; (3) OR lists that are not eligibility alternatives (admission-test options, which HSSC marks count for merit).",
+  "source": {
+    "url": "https://nu.edu.pk/Admissions/EligibilityCriteria",
+    "fetchedAt": "2026-11-26T14:06:04+00:00",
+    "fetchedWith": "SafeFetcher (allowlist, robots.txt, size caps); no AI call",
+    "sha256": "b7daf548c9c8e7be3b4af396175aaa5e10aa62ac1e84afda7879d2f10ee62058",
+    "scope": "Only the four sections named in sectionHeadings are given to the model: the page lists ~20 programmes and the schema extracts one opportunity per document."
+  },
+  "case": {
+    "id": "nu-bs-computing",
+    "document": "nu_eligibility_criteria.html",
+    "synthetic": false,
+    "sectionHeadings": ["Eligibility Criteria", "Undergraduate Programs", "2. BS (Computing Programs)", "Computing Domain:"],
+    "scoring": {
+      "nameKeywords": ["Computing", "Computer Science"],
+      "typeAnyOf": ["Admission", null],
+      "requiredDocumentKeywords": [],
+      "acceptableExtraPassages": [
+        "awaiting result are also eligible to apply",
+        "NTS test from specific universities will not be acceptable",
+        "Weightage of Admission Test marks",
+        "Marks obtained in HSSC part I and II OR",
+        "Merit cut-off marks to be determined by the University",
+        "All documents/transcripts will be checked at the time of admission"
+      ]
+    },
+    "gold": {
+      "describes_specific_opportunity": true,
+      "name": "BS Computing programmes admission (AI, Computer Science, Cyber Security, Data Science, Software Engineering)",
+      "name_quote": "Bachelor of Science (Computer Science)",
+      "opportunity_type": "Admission",
+      "opportunity_type_quote": "eligible to apply for admission in computing programs",
+      "opens_on": null,
+      "closes_on": null,
+      "conditions": [
+        {"condition_type": "MinPercentage", "operator": "Gte", "number_value": 60, "unit": "percent", "description": "Minimum 60% marks in SSC (Matric) or equivalent", "mandatory": true, "quote": "SSC (Matric) or an equivalent examination 60% minimum marks"},
+        {"condition_type": "MinPercentage", "operator": "Gte", "number_value": 50, "unit": "percent", "description": "Minimum 50% marks in HSSC (FSc) or equivalent", "mandatory": true, "quote": "HSSC (FSc) or an equivalent examination 50% minimum marks"},
+        {"condition_type": "Other", "description": "Mathematics studied at HSSC or equivalent level", "mandatory": true, "any_of_group": "hssc-subjects", "quote": "Courses studied at HSSC or equivalent level Mathematics"},
+        {"condition_type": "Other", "description": "Or: pre-medical students who have passed additional mathematics (or are awaiting the result)", "mandatory": true, "any_of_group": "hssc-subjects", "quote": "Pre-medical students who have passed additional maths or they are waiting for results are eligible to apply for admission in computing programs"},
+        {"condition_type": "Other", "description": "Take one admission test: FAST-NUCES test, SAT, or NTS NAT-IE / NAT-ICS", "mandatory": true, "quote": "Applicant must select only one out of the three admission test options"}
+      ]
+    }
+  },
+  "labelEvidence": [
+    {"label": "name", "value": "BS Computing programmes", "quote": "Bachelor of Science (Computer Science)", "location": "section '2. BS (Computing Programs)', line 4 of the section (list of degrees under 'Degree')"},
+    {"label": "opportunity_type", "value": "Admission", "quote": "eligible to apply for admission in computing programs", "location": "section 'Computing Domain:', sentence 1 (end)"},
+    {"label": "closes_on / opens_on", "value": "null — no application dates on the page", "quote": "Last Updated on: 10-Aug-2026", "location": "section 'Eligibility Criteria', line 1 — a page-update date, NOT a deadline; extracting it as opens_on/closes_on counts as a hallucinated field"},
+    {"label": "condition 1", "value": "MinPercentage >= 60 % (SSC)", "quote": "SSC (Matric) or an equivalent examination 60% minimum marks", "location": "section '2. BS (Computing Programs)', 'Eligibility' row 1 (two lines)"},
+    {"label": "condition 2", "value": "MinPercentage >= 50 % (HSSC)", "quote": "HSSC (FSc) or an equivalent examination 50% minimum marks", "location": "section '2. BS (Computing Programs)', 'Eligibility' row 2 (two lines). Note: Engineering on the same page needs 60%; that section is not given to the model"},
+    {"label": "condition 3 (OR group 'hssc-subjects', branch A)", "value": "Mathematics at HSSC", "quote": "Courses studied at HSSC or equivalent level Mathematics", "location": "section '2. BS (Computing Programs)', 'Eligibility' row 3 (two lines)"},
+    {"label": "condition 4 (OR group 'hssc-subjects', branch B)", "value": "Pre-medical + additional maths (passed or awaiting result)", "quote": "Pre-medical students who have passed additional maths or they are waiting for results are eligible to apply for admission in computing programs", "location": "section 'Computing Domain:', sentence 1 — separate from the eligibility table: the easy-to-miss alternative"},
+    {"label": "condition 5", "value": "One of three admission tests (entry test = Other)", "quote": "Applicant must select only one out of the three admission test options", "location": "section '2. BS (Computing Programs)', under 'Admission Test'; options on the next three lines: 'FAST-NUCES', 'SAT', 'NTS NAT-IE, NAT-ICS (NTS test from specific universities will not be acceptable)'"}
+  ],
+  "labellingDecisions": [
+    "Sponsor left null: the text never names the university as publisher (FAST-NUCES appears only as a test name). Verification falls back to the registered source name.",
+    "The three admission-test options are labelled as ONE Other condition, following the dataset convention 'an entry test requirement is an Other condition'. A model that splits them into three OR'd conditions would score 1 match + 2 unexpected conditions (lower precision). Alternative if you prefer: label the three options as one OR group.",
+    "'Awaiting result are also eligible to apply' (section 'Undergraduate Programs') is a relaxation, not a requirement: accepted as an extra, not required.",
+    "Selection weightages (50 / 40 / 10 %), the HSSC-part-I/II merit OR-list and 'merit cut-off' are merit rules, not eligibility: accepted as extras, not required.",
+    "Scoring caveat: the matcher needs >= 2 overlapping words. A model that quotes only 'Mathematics' for condition 3 would be scored as a miss although the condition is right. This affects both thinking levels equally; I will report such cases separately if they occur."
+  ],
+  "expectedForProfile1": "Intermediate 70.45% (subjects unknown): SSC % not in the profile -> unknown; HSSC 70.45 >= 50 met; subject OR undetermined; test is Other -> not Eligible. Expected: PotentiallyEligible. Only needed if the case is later added to the eligibility suite."
+}

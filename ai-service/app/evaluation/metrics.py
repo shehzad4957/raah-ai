@@ -6,7 +6,8 @@ from decimal import Decimal
 
 from app.schemas.enums import ConditionType, EligibilityClassification as C
 from app.schemas.extraction import LlmCondition, LlmExtraction
-from app.schemas.opportunity import ConditionNode, ExtractedOpportunity, LevelSetValue, NumberValue, TextSetValue, iter_conditions
+from app.schemas.opportunity import (ConditionNode, ExtractedOpportunity, GroupNode, LevelSetValue, NumberValue, RequirementNode,
+                                     TextSetValue, iter_conditions)
 from app.verification.evidence import word_string
 
 # ---- eligibility --------------------------------------------------------------------------------------------------
@@ -66,8 +67,15 @@ class ExtractionScores:
     evidence_total: int = 0
     evidence_verified: int = 0
     unsupported_claims: int = 0
+    # AND/OR: pairs of matched gold conditions whose grouping (same OR group or not) the extraction got right / wrong.
+    grouping_pairs: int = 0
+    grouping_errors: int = 0
     hallucinated_fields: list[str] = field(default_factory=list)
     detail: list[str] = field(default_factory=list)
+
+    @property
+    def grouping_accuracy(self) -> float:
+        return (self.grouping_pairs - self.grouping_errors) / self.grouping_pairs if self.grouping_pairs else 1.0
 
     @property
     def condition_recall(self) -> float:
@@ -90,7 +98,7 @@ class ExtractionScores:
         return ExtractionScores(
             **{k: getattr(self, k) + getattr(other, k) for k in (
                 "gold_conditions", "extracted_conditions", "matched_conditions", "acceptable_extras", "structurally_correct",
-                "evidence_total", "evidence_verified", "unsupported_claims")},
+                "evidence_total", "evidence_verified", "unsupported_claims", "grouping_pairs", "grouping_errors")},
             hallucinated_fields=self.hallucinated_fields + other.hallucinated_fields,
             detail=self.detail + other.detail,
         )
@@ -99,6 +107,22 @@ class ExtractionScores:
 def _overlaps(a: str, b: str) -> bool:
     x, y = f" {word_string(a)} ", f" {word_string(b)} "
     return len(x.split()) >= 2 and len(y.split()) >= 2 and (x in y or y in x)
+
+
+def _or_groups(root: RequirementNode) -> dict[int, int]:
+    """Maps each condition node (by id) to the id of the nearest enclosing OR group; conditions under AND only are absent."""
+    result: dict[int, int] = {}
+
+    def walk(node: RequirementNode, group: int | None) -> None:
+        if isinstance(node, GroupNode):
+            inner = id(node) if node.node_type == "Or" else group
+            for child in node.children:
+                walk(child, inner)
+        elif group is not None:
+            result[id(node)] = group
+
+    walk(root, None)
+    return result
 
 
 def _same_structure(gold: LlmCondition, node: ConditionNode) -> bool:
@@ -130,18 +154,30 @@ def score_extraction(case_id: str, gold: LlmExtraction, extracted: ExtractedOppo
     nodes = list(iter_conditions(extracted.requirements)) if extracted.requirements else []
     scores.extracted_conditions = len(nodes)
     unmatched = list(nodes)
+    or_group = _or_groups(extracted.requirements) if extracted.requirements else {}
+    matched_pairs: list[tuple[LlmCondition, ConditionNode]] = []
     for g in gold.conditions:
         match = next((n for n in unmatched if n.evidence and g.quote and _overlaps(g.quote, n.evidence.passage)), None)
         if match is None:
             scores.detail.append(f"{case_id}: missed condition '{g.description}'")
             continue
         unmatched.remove(match)
+        matched_pairs.append((g, match))
         scores.matched_conditions += 1
         if _same_structure(g, match):
             scores.structurally_correct += 1
         else:
             scores.detail.append(f"{case_id}: '{g.description}' extracted as {match.condition_type}/{match.operator}/{match.value}"
                                  f" mandatory={match.is_mandatory}")
+    for i, (g1, n1) in enumerate(matched_pairs):
+        for g2, n2 in matched_pairs[i + 1:]:
+            gold_together = g1.any_of_group is not None and g1.any_of_group == g2.any_of_group
+            extracted_together = or_group.get(id(n1)) is not None and or_group.get(id(n1)) == or_group.get(id(n2))
+            scores.grouping_pairs += 1
+            if gold_together != extracted_together:
+                scores.grouping_errors += 1
+                relation = "alternatives (OR)" if gold_together else "separate requirements (AND)"
+                scores.detail.append(f"{case_id}: '{g1.description}' and '{g2.description}' should be {relation}")
     for node in unmatched:
         if node.evidence and any(_overlaps(extra, node.evidence.passage) for extra in acceptable_extras):
             scores.acceptable_extras += 1

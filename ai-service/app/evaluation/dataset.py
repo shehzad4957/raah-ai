@@ -44,6 +44,20 @@ class Dataset:
         return datetime.combine(self.reference_date, time(12, 0), tzinfo=UTC)
 
 
+def load_source(folder: Path, manifest: dict, item: dict) -> SourceText:
+    """A captured official page as the extraction agent would see it. `sectionHeadings` (optional) keeps only those sections,
+    for pages that describe many programmes when the schema extracts one opportunity per document."""
+    meta = manifest[item["document"]]
+    page = extract_page_text((folder / "documents" / item["document"]).read_bytes(), meta["url"])
+    keep = item.get("sectionHeadings")
+    sections = [s for s in page.sections if s.text.strip() and (keep is None or s.heading in keep)]
+    if keep is not None and len(sections) != len(keep):
+        raise ValueError(f"{item['id']}: sectionHeadings not all found in {item['document']}")
+    return SourceText(url=page.url, kind="html", title=page.title, content_hash=meta["sha256"],
+                      retrieved_at=datetime.fromisoformat(meta["fetchedAt"]),
+                      segments=[TextSegment(locator=s.heading, text=s.text) for s in sections])
+
+
 def load(version: str = "v1", root: Path = DATASETS) -> Dataset:
     folder = root / version
     spec = json.loads((folder / "opportunities.json").read_text(encoding="utf-8"))
@@ -58,11 +72,7 @@ def load(version: str = "v1", root: Path = DATASETS) -> Dataset:
                                 segments=[TextSegment(locator=None, text=item["syntheticText"])],
                                 retrieved_at=datetime.combine(reference, time(9, 0), tzinfo=UTC))
         else:
-            meta = manifest[item["document"]]
-            page = extract_page_text((folder / "documents" / item["document"]).read_bytes(), meta["url"])
-            source = SourceText(url=page.url, kind="html", title=page.title, content_hash=meta["sha256"],
-                                retrieved_at=datetime.fromisoformat(meta["fetchedAt"]),
-                                segments=[TextSegment(locator=s.heading, text=s.text) for s in page.sections if s.text.strip()])
+            source = load_source(folder, manifest, item)
         scoring = item.get("scoring")
         cases.append(Case(
             id=item["id"], synthetic=item["synthetic"], source=source, gold=LlmExtraction.model_validate(item["gold"]),

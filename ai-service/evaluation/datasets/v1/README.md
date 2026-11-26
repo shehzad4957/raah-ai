@@ -17,6 +17,10 @@ Labelling choices (approved by the user on 2026-11-23):
 - p5 (Matric only) vs Engineering is PotentiallyEligible: the HSSC result is missing, not failed (see reasoning).
 - Informational lines (criteria may change, bond agreement, merit by elective subjects) are acceptable extras, not required conditions.
 
+Drafts (`drafts/`) are labelled cases awaiting human review; no suite loads them until they are merged into
+`opportunities.json`. `drafts/nu-bs-computing.json` (FAST-NUCES BS Computing, fetched 2026-11-26) lists each label with its exact
+quote and location. A case may set `sectionHeadings` to give the model only those sections of a multi-programme page.
+
 Run: `python -m app.evaluation.run --suite eligibility` (no LLM) · `--suite extraction --llm gold-replay` (self-check) ·
 `--suite extraction --llm gemini` (Vertex AI: needs `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, `LLM_MODEL` and
 Application Default Credentials; spends credit).
