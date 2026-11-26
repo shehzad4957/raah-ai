@@ -1,0 +1,23 @@
+{
+  "note": "Hand-derived from the gold requirements and the documented engine semantics (docs/AI_ARCHITECTURE.md), NOT produced by running the engine. Reference date 2026-11-23. Every DOEC page defers to university criteria (an unstructured requirement), so no real DOEC case can be Eligible; synthetic cases cover Eligible, income, age, degree and expiry.",
+  "expected": {
+    "p1-demo":        {"doec-general": "PotentiallyEligible", "doec-engineering": "PotentiallyEligible", "doec-medical": "PotentiallyEligible", "doec-dvm": "PotentiallyEligible", "doec-nest": "PotentiallyEligible", "synthetic-need-based": "NotEligible", "synthetic-age-degree": "PotentiallyEligible", "synthetic-expired": "NotEligible"},
+    "p2-no-domicile": {"doec-general": "PotentiallyEligible", "doec-engineering": "PotentiallyEligible", "doec-medical": "PotentiallyEligible", "doec-dvm": "PotentiallyEligible", "doec-nest": "PotentiallyEligible", "synthetic-need-based": "NotEligible", "synthetic-age-degree": "PotentiallyEligible", "synthetic-expired": "NotEligible"},
+    "p3-punjab":      {"doec-general": "NotEligible", "doec-engineering": "NotEligible", "doec-medical": "NotEligible", "doec-dvm": "NotEligible", "doec-nest": "NotEligible", "synthetic-need-based": "NotEligible", "synthetic-age-degree": "NotEligible", "synthetic-expired": "NotEligible"},
+    "p4-low-marks":   {"doec-general": "PotentiallyEligible", "doec-engineering": "NotEligible", "doec-medical": "NotEligible", "doec-dvm": "PotentiallyEligible", "doec-nest": "PotentiallyEligible", "synthetic-need-based": "NotEligible", "synthetic-age-degree": "NotEligible", "synthetic-expired": "NotEligible"},
+    "p5-matric-only": {"doec-general": "PotentiallyEligible", "doec-engineering": "PotentiallyEligible", "doec-medical": "PotentiallyEligible", "doec-dvm": "PotentiallyEligible", "doec-nest": "PotentiallyEligible", "synthetic-need-based": "PotentiallyEligible", "synthetic-age-degree": "PotentiallyEligible", "synthetic-expired": "NotEligible"},
+    "p6-hunza-ee":    {"doec-general": "PotentiallyEligible", "doec-engineering": "PotentiallyEligible", "doec-medical": "PotentiallyEligible", "doec-dvm": "PotentiallyEligible", "doec-nest": "PotentiallyEligible", "synthetic-need-based": "Eligible", "synthetic-age-degree": "NotEligible", "synthetic-expired": "NotEligible"},
+    "p7-skardu-se":   {"doec-general": "PotentiallyEligible", "doec-engineering": "PotentiallyEligible", "doec-medical": "PotentiallyEligible", "doec-dvm": "PotentiallyEligible", "doec-nest": "PotentiallyEligible", "synthetic-need-based": "Eligible", "synthetic-age-degree": "Eligible", "synthetic-expired": "NotEligible"}
+  },
+  "reasoning": {
+    "p2 / synthetic-need-based": "Domicile missing, but income 50,000 > 45,000 fails a mandatory condition; a failure outranks unknowns -> NotEligible.",
+    "p4 / doec-engineering": "54.55% < 60% -> NotEligible.",
+    "p4 / doec-medical": "54.55% fails both the 65% and 70% alternatives -> OR fails -> NotEligible.",
+    "p4 / doec-nest": "54.55% >= 50%, domicile Skardu is in GB, university criteria unverifiable -> PotentiallyEligible.",
+    "p5 / doec-engineering": "No Intermediate result recorded: the HSSC condition is Missing (not failed) -> PotentiallyEligible. A human reviewer may prefer NotEligible because the student is still at Matric level; the engine deliberately does not infer this.",
+    "p6 / synthetic-age-degree": "Electrical Engineering is neither Computer Science nor Software Engineering -> NotEligible.",
+    "p3 / synthetic-age-degree": "Born 2003-06-01: 23 on 2026-12-31 > 22 -> NotEligible (also domicile-independent).",
+    "p7 / synthetic-age-degree": "Born 2006-03-15: 20 on 2026-12-31; Software Engineering matches; 80% >= 60% -> Eligible.",
+    "* / synthetic-expired": "Closed on 2026-10-01, before the reference date -> NotEligible for everyone."
+  }
+}

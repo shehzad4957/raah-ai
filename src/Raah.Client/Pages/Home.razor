@@ -1,0 +1,76 @@
+﻿@page "/"
+@inject AuthSession Session
+@inject NavigationManager Nav
+
+<PageTitle>RAAH — Education Opportunity Navigator</PageTitle>
+
+<section class="hero">
+    <div>
+        <p class="eyebrow">For students in Pakistan · Gilgit-Baltistan first</p>
+        <h1>Find scholarships and admissions you can actually apply for.</h1>
+        <p class="lead">
+            Tell RAAH your marks, the degree you want and where you want to study. AI agents read the official pages,
+            check every requirement against the source text, and evaluate your eligibility with fixed rules.
+        </p>
+        <div class="actions">
+            <a class="btn btn-primary" href="register">Create a free account</a>
+            <a class="btn btn-secondary" href="login">Sign in</a>
+        </div>
+    </div>
+    <aside class="hero-panel" aria-labelledby="promise">
+        <h2 id="promise">What RAAH promises</h2>
+        <ul class="principles">
+            <li><span>Only official sources. Every requirement links to the sentence it came from.</span></li>
+            <li><span>Eligibility is decided by fixed rules, never by the AI.</span></li>
+            <li><span>Unknown stays unknown: RAAH tells you what to confirm instead of guessing.</span></li>
+            <li><span>Only opportunities that match your degree and level are shown.</span></li>
+            <li><span>You apply yourself, through the official channel.</span></li>
+        </ul>
+    </aside>
+</section>
+
+<section class="section" aria-labelledby="how">
+    <h2 id="how">Five agents, one checked answer</h2>
+    <ol class="agents">
+        <li><strong>Discovery</strong>Visits official pages of the scholarship bodies and the university you name.</li>
+        <li><strong>Extraction</strong>Reads each announcement and records requirements with the exact supporting sentence.</li>
+        <li><strong>Verification</strong>Confirms every quoted sentence really appears on the official page.</li>
+        <li><strong>Eligibility</strong>Compares your profile with each requirement using fixed, tested rules.</li>
+        <li><strong>Planning</strong>Turns the official requirements into your checklist with deadlines and links.</li>
+    </ol>
+</section>
+
+<section class="section" aria-labelledby="sources">
+    <h2 id="sources">Where RAAH looks</h2>
+    <p class="muted">
+        Scholarship bodies are always checked. RAAH reads the universities you name; if you name none, it picks the leading
+        universities for the degree you want, plus the central admission body for that field.
+    </p>
+    <ul class="sources">
+        <li class="source-body">Higher Education Commission (HEC)</li>
+        <li class="source-body">Directorate of Education (Colleges) Gilgit-Baltistan</li>
+        <li class="source-body">University of Health Sciences Lahore (MBBS/BDS admissions)</li>
+    </ul>
+    <dl class="source-fields">
+        <dt>Medicine and health</dt>
+        <dd>Aga Khan University · King Edward Medical University · NUMS · Dow University · Fatima Jinnah · Rawalpindi Medical · Nishtar · LUMHS · Khyber Medical University · Allama Iqbal Medical College · UVAS</dd>
+        <dt>Computing and engineering</dt>
+        <dd>NUST · FAST-NUCES · COMSATS · LUMS · GIKI · PIEAS · UET Lahore · UET Peshawar · UET Taxila · NED · Mehran UET · ITU · Air University · Bahria</dd>
+        <dt>Business and law</dt>
+        <dd>LUMS · IBA Karachi · IoBM · University of the Punjab · IIUI · University of Karachi</dd>
+        <dt>Agriculture</dt>
+        <dd>PMAS Arid Agriculture University · UVAS · Agriculture University Peshawar · Sindh Agriculture University</dd>
+        <dt>Sciences, arts and general</dt>
+        <dd>Quaid-i-Azam University · GC University Lahore · NUML · Bahauddin Zakariya University · Habib University · Karakoram International University</dd>
+    </dl>
+</section>
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (Session.IsSignedIn)
+        {
+            Nav.NavigateTo("start", replace: true);
+        }
+    }
+}

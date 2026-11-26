@@ -1,0 +1,57 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.binlog
+appsettings.*.local.json
+artifacts/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+secrets.json
+*credentials*.json
+service-account*.json
+# Google Application Default Credentials (normally outside the repo, in %APPDATA%\gcloud) and any copied key files
+application_default_credentials.json
+*.adc.json
+
+# Agent / local scratch folders (session scratchpads live outside the repo; never commit copies of them)
+scratchpad/
+**/scratchpad/
+*.bak
+
+# Evaluation run outputs (timestamped; summaries are recorded in docs/AI_ARCHITECTURE.md)
+ai-service/evaluation/results/
+
+# Local data
+storage/
+qdrant_data/
+*.mdf
+*.ldf
+*.db
+*.sqlite
+
+# Node / tooling
+node_modules/
+.playwright/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.claude/settings.local.json

@@ -1,0 +1,88 @@
+@* Real execution events from the backend: a stage strip and the step list. Started/terminal events are paired by identity. *@
+<ol class="stages" aria-label="Workflow stages">
+    @foreach (var (state, label) in Display.Stages)
+    {
+        var status = StageStatus(state);
+        <li class="stage stage-@status">
+            <span class="stage-dot" aria-hidden="true"></span>
+            <span class="stage-label">@label</span>
+            <span class="visually-hidden">: @status</span>
+        </li>
+    }
+</ol>
+
+<div class="step-groups" aria-live="polite">
+@foreach (var group in Rows.GroupBy(r => r.State))
+{
+    <section class="step-group">
+        <h3 class="step-group-title">@Display.RunState(group.Key) <span class="panel-count">@group.Count()</span></h3>
+        <ul class="steps">
+    @foreach (var step in group)
+    {
+        var (label, tone) = Display.StepStatus(step.Status);
+        <li class="step">
+            <div class="step-head">
+                <StatusBadge Label="@label" Tone="@tone" />
+                <span class="step-agent">@Display.Agent(step.Agent)</span>
+                @if (!string.IsNullOrWhiteSpace(step.Tool))
+                {
+                    <code class="step-tool">@step.Tool</code>
+                }
+                @if (step.DurationMs is { } ms)
+                {
+                    <span class="step-duration">@FormatDuration(ms)</span>
+                }
+            </div>
+            @if (!string.IsNullOrWhiteSpace(step.InputSummary))
+            {
+                <div class="step-input">@step.InputSummary</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(step.OutputSummary))
+            {
+                <div class="step-output">@step.OutputSummary</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(step.Error))
+            {
+                <div class="step-error">@step.Error</div>
+            }
+        </li>
+    }
+        </ul>
+    </section>
+}
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<RunStepDto> Steps { get; set; } = [];
+    [Parameter] public string CurrentState { get; set; } = string.Empty;
+    [Parameter] public bool IsTerminal { get; set; }
+
+    /// <summary>One row per step: its terminal event if it has finished, otherwise its Started event (shown as running).</summary>
+    internal IReadOnlyList<RunStepDto> Rows =>
+        Steps.GroupBy(s => (s.State, s.Agent, s.Tool, s.InputSummary, s.StartedAt))
+             .Select(g => g.OrderBy(s => s.Sequence).Last())
+             .OrderBy(s => s.Sequence)
+             .Where(s => !(IsTerminal && s.Status == "Started"))
+             .ToList();
+
+    internal string StageStatus(string state)
+    {
+        var stageSteps = Steps.Where(s => s.State == state).ToList();
+        if (stageSteps.Count == 0)
+        {
+            return IsTerminal ? "skipped" : "pending";
+        }
+
+        // A stage fails when its agent's overall step fails or the orchestrator records a failure (timeout, crash,
+        // missing profile data). One unreachable page inside a stage is not a stage failure.
+        var stageFailed = stageSteps.Any(s => s.Status == "Failed" && (s.Tool is null || s.Agent == "Orchestrator"));
+        if (stageFailed)
+        {
+            return "failed";
+        }
+
+        return !IsTerminal && CurrentState == state ? "active" : "done";
+    }
+
+    private static string FormatDuration(int ms) => ms < 1000 ? $"{ms} ms" : $"{ms / 1000.0:0.0} s";
+}

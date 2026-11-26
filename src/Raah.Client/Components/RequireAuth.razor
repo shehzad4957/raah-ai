@@ -1,0 +1,21 @@
+@* Renders its content only for signed-in users; otherwise sends them to sign in and back afterwards. *@
+@inject AuthSession Session
+@inject NavigationManager Nav
+
+@if (Session.IsSignedIn)
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+
+    protected override void OnParametersSet()
+    {
+        if (!Session.IsSignedIn)
+        {
+            var returnUrl = Uri.EscapeDataString(Nav.ToBaseRelativePath(Nav.Uri));
+            Nav.NavigateTo($"login?returnUrl={returnUrl}");
+        }
+    }
+}

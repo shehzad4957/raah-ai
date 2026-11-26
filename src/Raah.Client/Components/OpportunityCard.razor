@@ -1,0 +1,161 @@
+@{
+    var record = Result.Record;
+    var evaluation = Result.Evaluation;
+    var (classification, classificationTone) = Display.Classification(evaluation.Classification);
+    var (verification, verificationTone) = Display.Verification(record.Cycle.Verification.Status);
+    var plan = Result.Plan;
+    var (deadline, deadlineDetail, deadlineTone) = Display.Deadline(record.Cycle.ClosesOn, Today);
+    var met = evaluation.Matched?.Count ?? 0;
+    var failed = evaluation.Failed?.Count ?? 0;
+    var toConfirm = evaluation.Missing?.Count ?? 0;
+    var source = record.Sources.FirstOrDefault();
+}
+<article class="card opportunity" aria-labelledby="@HeadingId">
+    <header class="opportunity-head">
+        <div class="opportunity-title">
+            <p class="eyebrow">@record.Sponsor@(record.OpportunityType is null ? "" : $" · {record.OpportunityType}")</p>
+            <h3 id="@HeadingId">@record.Name</h3>
+        </div>
+        <div class="badges">
+            <StatusBadge Label="@classification" Tone="@classificationTone" />
+            <StatusBadge Label="@verification" Tone="@verificationTone" />
+            @if (record.Cycle.DataOrigin == "DemoFixture")
+            {
+                <StatusBadge Label="Demo data — not live" Tone="Display.Tone.Neutral" />
+            }
+        </div>
+    </header>
+
+    <dl class="key-facts">
+        <div class="fact">
+            <dt>Deadline</dt>
+            <dd>
+                <span class="fact-value">@deadline</span>
+                @if (deadlineDetail is not null)
+                {
+                    <StatusBadge Label="@deadlineDetail" Tone="@deadlineTone" />
+                }
+            </dd>
+        </div>
+        <div class="fact">
+            <dt>Requirements</dt>
+            <dd class="tally">
+                <span>@met met</span>
+                @if (failed > 0)
+                {
+                    <span class="tally-negative">@failed not met</span>
+                }
+                <span>@toConfirm to confirm</span>
+            </dd>
+        </div>
+        <div class="fact">
+            <dt>Official source</dt>
+            <dd>
+                @foreach (var s in record.Sources)
+                {
+                    <a href="@s.Url" target="_blank" rel="noopener noreferrer">@(s.Title ?? Display.Host(s.Url))</a>
+                    <span class="muted fact-sub">Checked @s.RetrievedAt.ToString("d MMM yyyy")</span>
+                }
+            </dd>
+        </div>
+    </dl>
+
+    <section class="why">
+        <p>@evaluation.Explanation</p>
+        @if (plan is not null)
+        {
+            <p>@plan.Summary <span class="tag">@(plan.SummarySource == "ai" ? "AI-written summary, checked against the facts" : "Rule-based summary")</span></p>
+        }
+    </section>
+
+    @if (plan?.OfficialApplicationUrl is { } apply || source is not null)
+    {
+        <div class="card-actions">
+            @if (plan?.OfficialApplicationUrl is { } applyUrl)
+            {
+                <a class="btn btn-primary btn-small" href="@applyUrl" target="_blank" rel="noopener noreferrer">Official application page</a>
+            }
+            @if (source is not null)
+            {
+                <a class="btn btn-secondary btn-small" href="@source.Url" target="_blank" rel="noopener noreferrer">Read the official source</a>
+            }
+        </div>
+    }
+
+    @if (met + failed + toConfirm > 0)
+    {
+        <details class="panel" open="@Expanded">
+            <summary>Requirements <span class="panel-count">@(met + failed + toConfirm)</span></summary>
+            <ConditionList Title="Requirements you meet" Items="@evaluation.Matched" Tone="Display.Tone.Positive" />
+            <ConditionList Title="Requirements not met" Items="@evaluation.Failed" Tone="Display.Tone.Negative" />
+            <ConditionList Title="To confirm" Items="@evaluation.Missing" Tone="Display.Tone.Caution" />
+        </details>
+    }
+
+    @if (record.Cycle.RequiredDocuments is { Count: > 0 } documents)
+    {
+        <details class="panel">
+            <summary>Required documents <span class="panel-count">@documents.Count</span></summary>
+            <ul class="plain documents">
+                @foreach (var document in documents)
+                {
+                    <li>@document.Name <EvidenceQuote Evidence="@document.Evidence" /></li>
+                }
+            </ul>
+        </details>
+    }
+
+    @if (plan?.Tasks is { Count: > 0 } tasks)
+    {
+        <details class="panel">
+            <summary>Your application checklist <span class="panel-count">@tasks.Count</span></summary>
+            <ol class="checklist">
+                @foreach (var task in tasks)
+                {
+                    <li class="task">
+                        <div class="task-head">
+                            <span class="tag @(task.Origin == "Official" ? "tag-official" : "tag-suggested")">
+                                @(task.Origin == "Official" ? "Official requirement" : "Suggestion")
+                            </span>
+                            <span class="task-title">@task.Title</span>
+                            @if (task.DueOn is { } due)
+                            {
+                                <span class="task-due">Due @due.ToString("d MMM yyyy")</span>
+                            }
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(task.Detail))
+                        {
+                            <p class="task-detail">@task.Detail</p>
+                        }
+                        <EvidenceQuote Evidence="@task.Evidence" />
+                    </li>
+                }
+            </ol>
+        </details>
+        <p class="disclaimer">@plan.Disclaimer</p>
+    }
+
+    @if (record.Cycle.Verification.Status != "Verified" && record.Cycle.Verification.Checks is { } checks)
+    {
+        <details class="panel verification-details">
+            <summary>Why this information is not fully verified</summary>
+            <ul class="plain">
+                @foreach (var check in checks.Where(c => !c.Passed))
+                {
+                    <li>@check.Detail@(check.Field is null ? "" : $" ({check.Field})")</li>
+                }
+            </ul>
+        </details>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public ResultVm Result { get; set; } = default!;
+
+    /// <summary>Open the requirements panel (used for opportunities worth applying to).</summary>
+    [Parameter] public bool Expanded { get; set; }
+
+    [Parameter] public DateOnly Today { get; set; } = DateOnly.FromDateTime(DateTime.Now);
+
+    private string HeadingId => $"opp-{Result.Record.Slug}";
+}

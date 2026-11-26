@@ -1,0 +1,111 @@
+@page "/runs/{RunId:guid}"
+@implements IAsyncDisposable
+@inject IRunsApi Runs
+
+<PageTitle>Agents at work — RAAH</PageTitle>
+
+<RequireAuth>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="runs">My searches</a><span aria-hidden="true">/</span><span aria-current="page">Search</span>
+    </nav>
+    <header class="page-head">
+        <p class="eyebrow">Agent execution</p>
+        <h1>@Display.RunState(_state)</h1>
+        <p class="muted">Every line below is a real step reported by the agents while they work. This page updates automatically.</p>
+    </header>
+
+    <Alert Message="@_error" />
+
+    @if (_isTerminal)
+    {
+        <div class="run-outcome">
+            @if (_state is "Completed" or "NeedsHumanReview")
+            {
+                <a class="btn btn-primary" href="@($"runs/{RunId}/results")">View results</a>
+            }
+            else if (_state == "NeedsInfo")
+            {
+                <Alert Title="RAAH needs a little more information" Tone="Display.Tone.Caution">
+                    <p>Please add @string.Join(" and ", _missing.Select(Display.ProfileField)) and try again.</p>
+                    <a class="btn btn-primary" href="start">Update my details</a>
+                </Alert>
+            }
+            else
+            {
+                <Alert Title="The search could not be completed" Message="@(_runError ?? "Please try again later.")" />
+                <a class="btn btn-secondary" href="start">Start a new search</a>
+            }
+        </div>
+    }
+    else
+    {
+        <LoadingIndicator Text="The agents are working…" />
+    }
+
+    <StepTimeline Steps="_steps" CurrentState="@_state" IsTerminal="_isTerminal" />
+</RequireAuth>
+
+@code {
+    [Parameter] public Guid RunId { get; set; }
+
+    /// <summary>Polling interval; overridable in tests.</summary>
+    [Parameter] public TimeSpan PollInterval { get; set; } = TimeSpan.FromSeconds(1);
+
+    private readonly List<RunStepDto> _steps = [];
+    private readonly CancellationTokenSource _cts = new();
+    private string _state = "RequestReceived";
+    private bool _isTerminal;
+    private string? _error;
+    private string? _runError;
+    private List<string> _missing = [];
+
+    protected override void OnInitialized() => _ = PollAsync();
+
+    private async Task PollAsync()
+    {
+        var failures = 0;
+        while (!_cts.IsCancellationRequested && !_isTerminal)
+        {
+            var lastSequence = _steps.Count == 0 ? 0 : _steps[^1].Sequence;
+            var result = await Runs.GetAsync(RunId, lastSequence, _cts.Token);
+            if (result.Success && result.Data is { } run)
+            {
+                failures = 0;
+                _error = null;
+                _steps.AddRange(run.Steps);
+                _state = run.State;
+                _runError = run.Error;
+                _isTerminal = run.IsTerminal;
+                _missing = ReportVm.From(run.Report)?.MissingProfileFields ?? [];
+            }
+            else if (result.Status == System.Net.HttpStatusCode.NotFound)
+            {
+                _error = "This search was not found.";
+                _isTerminal = true;
+            }
+            else if (++failures >= 3)
+            {
+                _error = "Lost contact with the server; retrying…";
+            }
+
+            await InvokeAsync(StateHasChanged);
+            if (!_isTerminal)
+            {
+                try
+                {
+                    await Task.Delay(PollInterval, _cts.Token);
+                }
+                catch (TaskCanceledException)
+                {
+                    return;
+                }
+            }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _cts.CancelAsync();
+        _cts.Dispose();
+    }
+}

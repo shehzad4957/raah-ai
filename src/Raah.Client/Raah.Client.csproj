@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
+  </ItemGroup>
+
+  <!-- Hosted Blazor: served by Raah.Api (same origin) in production. When started on its own in development it calls the
+       API at ApiBaseUrl (wwwroot/appsettings.Development.json), which must list this origin in Cors:AllowedOrigins. -->
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\Raah.Contracts\Raah.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Raah.Client.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Properties\" />
+  </ItemGroup>
+
+</Project>
+

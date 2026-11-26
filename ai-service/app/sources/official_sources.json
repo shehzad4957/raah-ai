@@ -1,0 +1,1013 @@
+{
+  "sources": [
+    {
+      "id": "hec",
+      "name": "Higher Education Commission Pakistan",
+      "kind": "scholarship_body",
+      "hosts": [
+        "www.hec.gov.pk",
+        "scholarship.hec.gov.pk"
+      ],
+      "entryPages": [
+        "https://www.hec.gov.pk/english/Pages/default.aspx",
+        "https://www.hec.gov.pk/english/HECAnnouncements/Pages/Announcements.aspx"
+      ],
+      "probedOn": "2026-11-23",
+      "notes": "robots.txt returned 404 (no restrictions). Homepage redirects to /english/Pages/default.aspx (SharePoint). The homepage has no scholarship links in static HTML; the announcements list is linked from it ('See All')."
+    },
+    {
+      "id": "doec-gb",
+      "name": "Directorate of Education (Colleges) Gilgit-Baltistan",
+      "kind": "scholarship_body",
+      "hosts": [
+        "www.doecgb.gov.pk"
+      ],
+      "entryPages": [
+        "https://www.doecgb.gov.pk/scholarships/apply-online",
+        "https://www.doecgb.gov.pk/nominations/seeall",
+        "https://www.doecgb.gov.pk/nominations/general/criteria",
+        "https://www.doecgb.gov.pk/nominations/engineering/criteria",
+        "https://www.doecgb.gov.pk/nominations/medical/criteria",
+        "https://www.doecgb.gov.pk/nominations/dvm-dpt-bs-agriculture-d-pharmacy/criteria",
+        "https://www.doecgb.gov.pk/newsandnotices",
+        "https://www.doecgb.gov.pk/sitedownloads"
+      ],
+      "probedOn": "2026-11-23",
+      "notes": "Supplied by the user. robots.txt allows all. Handles GB stipends, merit scholarships and ~800 reserved-seat nominations. Applying requires a site login; RAAH reads public pages only."
+    },
+    {
+      "id": "comsats",
+      "name": "COMSATS University Islamabad",
+      "kind": "university",
+      "aliases": [
+        "COMSATS",
+        "CUI",
+        "CIIT",
+        "COMSATS University Islamabad"
+      ],
+      "hosts": [
+        "lahore.comsats.edu.pk",
+        "ww2.comsats.edu.pk",
+        "admissions.comsats.edu.pk"
+      ],
+      "entryPages": [
+        "https://lahore.comsats.edu.pk/new/admissions",
+        "https://lahore.comsats.edu.pk/new/academics?level=bs",
+        "https://lahore.comsats.edu.pk/new/news/spring-2027-admissions-open-comsats-lahore-campus",
+        "https://ww2.comsats.edu.pk/scholarships/internal-scholarships-data.aspx",
+        "https://ww2.comsats.edu.pk/scholarships/scholarships-and-support-programs.aspx"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "www.comsats.edu.pk, wah. and attock. answer 403 to automated clients; islamabad. has an incomplete TLS chain; abbottabad. was unreachable. admissions.comsats.edu.pk is a JavaScript app with no readable HTML. The Lahore campus site and the ww2 scholarships office are readable.",
+      "fields": [
+        "Computing",
+        "Engineering",
+        "Business",
+        "General"
+      ]
+    },
+    {
+      "id": "nust",
+      "name": "National University of Sciences and Technology (NUST)",
+      "kind": "university",
+      "aliases": [
+        "NUST",
+        "National University of Sciences and Technology"
+      ],
+      "hosts": [
+        "nust.edu.pk"
+      ],
+      "entryPages": [
+        "https://nust.edu.pk/admissions/undergraduates/",
+        "https://nust.edu.pk/admissions/scholarships/"
+      ],
+      "probedOn": "2026-11-24",
+      "fields": [
+        "Engineering",
+        "Computing",
+        "Business"
+      ]
+    },
+    {
+      "id": "lums",
+      "name": "Lahore University of Management Sciences (LUMS)",
+      "kind": "university",
+      "aliases": [
+        "LUMS",
+        "Lahore University of Management Sciences"
+      ],
+      "hosts": [
+        "admission.lums.edu.pk",
+        "financial-aid.lums.edu.pk"
+      ],
+      "entryPages": [
+        "https://admission.lums.edu.pk/",
+        "https://financial-aid.lums.edu.pk/"
+      ],
+      "probedOn": "2026-11-24",
+      "fields": [
+        "Business",
+        "Computing",
+        "Law",
+        "General"
+      ]
+    },
+    {
+      "id": "fast-nuces",
+      "name": "FAST National University of Computer and Emerging Sciences",
+      "kind": "university",
+      "aliases": [
+        "FAST",
+        "NUCES",
+        "FAST NUCES",
+        "National University of Computer and Emerging Sciences"
+      ],
+      "hosts": [
+        "nu.edu.pk"
+      ],
+      "entryPages": [
+        "https://nu.edu.pk/Admissions/EligibilityCriteria",
+        "https://nu.edu.pk/Admissions/Schedule",
+        "https://nu.edu.pk/Admissions/Scholarship"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "www.nu.edu.pk failed to connect; the apex host works.",
+      "fields": [
+        "Computing",
+        "Engineering",
+        "Business"
+      ]
+    },
+    {
+      "id": "uet-lahore",
+      "name": "University of Engineering and Technology Lahore",
+      "kind": "university",
+      "aliases": [
+        "UET Lahore",
+        "University of Engineering and Technology Lahore"
+      ],
+      "hosts": [
+        "www.uet.edu.pk",
+        "uet.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.uet.edu.pk/home/",
+        "https://www.uet.edu.pk/academics/academics/undergraduate-academic-programs/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "admission.uet.edu.pk disallows automated access in robots.txt and is not listed. Admission notices appear on the home page news list.",
+      "fields": [
+        "Engineering",
+        "Computing"
+      ]
+    },
+    {
+      "id": "giki",
+      "name": "Ghulam Ishaq Khan Institute of Engineering Sciences and Technology (GIKI)",
+      "kind": "university",
+      "aliases": [
+        "GIKI",
+        "GIK",
+        "Ghulam Ishaq Khan"
+      ],
+      "hosts": [
+        "giki.edu.pk"
+      ],
+      "entryPages": [
+        "https://giki.edu.pk/admissions/admissions-undergraduates/",
+        "https://giki.edu.pk/admissions/admissions-undergraduates/scholarships-fa/"
+      ],
+      "probedOn": "2026-11-24",
+      "fields": [
+        "Engineering",
+        "Computing"
+      ]
+    },
+    {
+      "id": "pieas",
+      "name": "Pakistan Institute of Engineering and Applied Sciences (PIEAS)",
+      "kind": "university",
+      "aliases": [
+        "PIEAS",
+        "Pakistan Institute of Engineering and Applied Sciences"
+      ],
+      "hosts": [
+        "www.pieas.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.pieas.edu.pk/scholarships/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "The linked /admissions.cshtml returned 404; admissions.pieas.edu.pk is http only and is not listed.",
+      "fields": [
+        "Engineering",
+        "Computing"
+      ]
+    },
+    {
+      "id": "qau",
+      "name": "Quaid-i-Azam University",
+      "kind": "university",
+      "aliases": [
+        "QAU",
+        "Quaid-i-Azam University",
+        "Quaid e Azam University",
+        "Quaid Azam University",
+        "Quad Azam University",
+        "Quad e Azam"
+      ],
+      "hosts": [
+        "qau.edu.pk"
+      ],
+      "entryPages": [
+        "https://qau.edu.pk/undergraduate-programme-qau/",
+        "https://qau.edu.pk/financial-assistancescholarships/"
+      ],
+      "probedOn": "2026-11-24",
+      "fields": [
+        "General",
+        "Computing"
+      ]
+    },
+    {
+      "id": "pu",
+      "name": "University of the Punjab",
+      "kind": "university",
+      "aliases": [
+        "Punjab University",
+        "University of the Punjab",
+        "PU Lahore"
+      ],
+      "hosts": [
+        "pu.edu.pk"
+      ],
+      "entryPages": [
+        "https://pu.edu.pk/home/admission_notices"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "robots.txt 404 (no rules).",
+      "fields": [
+        "General",
+        "Law",
+        "Computing",
+        "Business"
+      ]
+    },
+    {
+      "id": "iba-karachi",
+      "name": "Institute of Business Administration Karachi",
+      "kind": "university",
+      "aliases": [
+        "IBA",
+        "IBA Karachi",
+        "Institute of Business Administration"
+      ],
+      "hosts": [
+        "www.iba.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.iba.edu.pk/undergraduate.php",
+        "https://www.iba.edu.pk/financialassistance/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "robots.txt 404 (no rules).",
+      "fields": [
+        "Business",
+        "Computing"
+      ]
+    },
+    {
+      "id": "air-university",
+      "name": "Air University",
+      "kind": "university",
+      "aliases": [
+        "Air University"
+      ],
+      "hosts": [
+        "www.au.edu.pk",
+        "webdata.au.edu.pk"
+      ],
+      "entryPages": [
+        "https://webdata.au.edu.pk/Pages/Admission/eligibility_criteria.aspx",
+        "https://webdata.au.edu.pk/Pages/Admission/admission_advertisement.aspx",
+        "https://webdata.au.edu.pk/Pages/Admission/Scholarship.aspx"
+      ],
+      "probedOn": "2026-11-24",
+      "fields": [
+        "Engineering",
+        "Computing"
+      ]
+    },
+    {
+      "id": "bahria",
+      "name": "Bahria University",
+      "kind": "university",
+      "aliases": [
+        "Bahria",
+        "Bahria University"
+      ],
+      "hosts": [
+        "www.bahria.edu.pk",
+        "bahria.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.bahria.edu.pk/Home/AdmissionRoadmap?programType=UnderGraduate",
+        "https://www.bahria.edu.pk/page/PageTemplate4?pageContentId=5279&websiteId=1"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "robots.txt 404 (no rules).",
+      "fields": [
+        "Computing",
+        "Business",
+        "Engineering",
+        "Medical and health"
+      ]
+    },
+    {
+      "id": "kiu",
+      "name": "Karakoram International University",
+      "kind": "university",
+      "aliases": [
+        "KIU",
+        "Karakoram International University",
+        "Karakoram University"
+      ],
+      "hosts": [
+        "www.kiu.edu.pk",
+        "admissions.kiu.edu.pk",
+        "scholarships.kiu.edu.pk"
+      ],
+      "entryPages": [
+        "https://admissions.kiu.edu.pk/",
+        "https://scholarships.kiu.edu.pk/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Gilgit-Baltistan's public university.",
+      "fields": [
+        "General",
+        "Computing",
+        "Business"
+      ],
+      "regions": [
+        "Gilgit-Baltistan"
+      ]
+    },
+    {
+      "id": "ned",
+      "name": "NED University of Engineering and Technology",
+      "kind": "university",
+      "aliases": [
+        "NED",
+        "NED University"
+      ],
+      "hosts": [
+        "www.neduet.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.neduet.edu.pk/admission",
+        "https://www.neduet.edu.pk/scholarships-NED"
+      ],
+      "probedOn": "2026-11-24",
+      "fields": [
+        "Engineering",
+        "Computing"
+      ]
+    },
+    {
+      "id": "uet-peshawar",
+      "name": "University of Engineering and Technology Peshawar",
+      "kind": "university",
+      "aliases": [
+        "UET Peshawar",
+        "University of Engineering and Technology Peshawar"
+      ],
+      "hosts": [
+        "www.uetpeshawar.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.uetpeshawar.edu.pk/directorate-of-undergraduate-studies/",
+        "https://www.uetpeshawar.edu.pk/scholarships-awards/"
+      ],
+      "probedOn": "2026-11-24",
+      "fields": [
+        "Engineering"
+      ]
+    },
+    {
+      "id": "iiui",
+      "name": "International Islamic University Islamabad",
+      "kind": "university",
+      "aliases": [
+        "IIUI",
+        "IIU",
+        "International Islamic University"
+      ],
+      "hosts": [
+        "www.iiu.edu.pk",
+        "admission.iiu.edu.pk"
+      ],
+      "entryPages": [
+        "https://admission.iiu.edu.pk/programes",
+        "https://www.iiu.edu.pk/index.php?page_id=1121"
+      ],
+      "probedOn": "2026-11-24",
+      "fields": [
+        "General",
+        "Law",
+        "Business",
+        "Computing"
+      ]
+    },
+    {
+      "id": "habib",
+      "name": "Habib University",
+      "kind": "university",
+      "aliases": [
+        "Habib University",
+        "Habib"
+      ],
+      "hosts": [
+        "habib.edu.pk"
+      ],
+      "entryPages": [
+        "https://habib.edu.pk/admissions/",
+        "https://habib.edu.pk/admissions/student-finance/"
+      ],
+      "probedOn": "2026-11-24",
+      "fields": [
+        "General",
+        "Computing"
+      ]
+    },
+    {
+      "id": "itu",
+      "name": "Information Technology University Lahore",
+      "kind": "university",
+      "aliases": [
+        "ITU",
+        "Information Technology University"
+      ],
+      "hosts": [
+        "itu.edu.pk"
+      ],
+      "entryPages": [
+        "https://itu.edu.pk/admissions/",
+        "https://itu.edu.pk/admissions/application-process/"
+      ],
+      "probedOn": "2026-11-24",
+      "fields": [
+        "Computing",
+        "Engineering"
+      ]
+    },
+    {
+      "id": "aku",
+      "name": "Aga Khan University",
+      "kind": "university",
+      "aliases": [
+        "AKU",
+        "Aga Khan University"
+      ],
+      "hosts": [
+        "www.aku.edu"
+      ],
+      "entryPages": [
+        "https://www.aku.edu/admissions/mbbs/Pages/home.aspx",
+        "https://www.aku.edu/admissions/Pages/ug.aspx",
+        "https://www.aku.edu/admissions/fees-and-funding/Pages/home.aspx"
+      ],
+      "probedOn": "2026-11-24",
+      "fields": [
+        "Medical and health"
+      ]
+    },
+    {
+      "id": "uok",
+      "name": "University of Karachi",
+      "kind": "university",
+      "aliases": [
+        "University of Karachi",
+        "Karachi University",
+        "UoK"
+      ],
+      "hosts": [
+        "www.uok.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.uok.edu.pk/admissions",
+        "https://www.uok.edu.pk/sfao"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "robots.txt 404 (no rules).",
+      "fields": [
+        "General",
+        "Law",
+        "Business"
+      ]
+    },
+    {
+      "id": "kemu",
+      "name": "King Edward Medical University",
+      "kind": "university",
+      "aliases": [
+        "KEMU",
+        "King Edward Medical",
+        "King Edward"
+      ],
+      "fields": [
+        "Medical and health"
+      ],
+      "hosts": [
+        "kemu.edu.pk",
+        "www.kemu.edu.pk"
+      ],
+      "entryPages": [
+        "https://kemu.edu.pk/undergraduates-admissions/",
+        "https://kemu.edu.pk/scholarships/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Lahore. MBBS/BDS seats are allotted through UHS Lahore (see uhs)."
+    },
+    {
+      "id": "nishtar",
+      "name": "Nishtar Medical University",
+      "kind": "university",
+      "aliases": [
+        "Nishtar",
+        "NMU",
+        "Nishtar Medical",
+        "Multan Medical University"
+      ],
+      "fields": [
+        "Medical and health"
+      ],
+      "hosts": [
+        "nmu.edu.pk",
+        "www.nmu.edu.pk"
+      ],
+      "entryPages": [
+        "https://nmu.edu.pk/admission/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Multan. MBBS through UHS. The linked /admission-notice/ returned 404."
+    },
+    {
+      "id": "duhs",
+      "name": "Dow University of Health Sciences",
+      "kind": "university",
+      "aliases": [
+        "DUHS",
+        "Dow University",
+        "Dow Medical"
+      ],
+      "fields": [
+        "Medical and health"
+      ],
+      "hosts": [
+        "www.duhs.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.duhs.edu.pk/admissions-and-programs/",
+        "https://www.duhs.edu.pk/grants-scholarships/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Karachi."
+    },
+    {
+      "id": "nums",
+      "name": "National University of Medical Sciences",
+      "kind": "university",
+      "aliases": [
+        "NUMS",
+        "National University of Medical Sciences",
+        "Army Medical College"
+      ],
+      "fields": [
+        "Medical and health"
+      ],
+      "hosts": [
+        "numspak.edu.pk"
+      ],
+      "entryPages": [
+        "https://numspak.edu.pk/admissions-details",
+        "https://numspak.edu.pk/news-detail/centralized-admissions-mbbs-bds-session-2026-27",
+        "https://numspak.edu.pk/programs/undergraduate"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Rawalpindi. Runs its own centralized MBBS/BDS admissions."
+    },
+    {
+      "id": "kmu",
+      "name": "Khyber Medical University",
+      "kind": "university",
+      "aliases": [
+        "KMU",
+        "Khyber Medical University"
+      ],
+      "fields": [
+        "Medical and health"
+      ],
+      "hosts": [
+        "kmu.edu.pk",
+        "www.kmu.edu.pk"
+      ],
+      "entryPages": [
+        "https://kmu.edu.pk/programs?level=undergraduate"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Peshawar. Conducts KP MBBS/BDS admissions (cas.kmu.edu.pk)."
+    },
+    {
+      "id": "fjmu",
+      "name": "Fatima Jinnah Medical University",
+      "kind": "university",
+      "aliases": [
+        "FJMU",
+        "Fatima Jinnah Medical"
+      ],
+      "fields": [
+        "Medical and health"
+      ],
+      "hosts": [
+        "www.fjmu.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.fjmu.edu.pk/admissions/",
+        "https://www.fjmu.edu.pk/scholarship/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Lahore (women). MBBS through UHS."
+    },
+    {
+      "id": "rmu",
+      "name": "Rawalpindi Medical University",
+      "kind": "university",
+      "aliases": [
+        "RMU",
+        "Rawalpindi Medical University"
+      ],
+      "fields": [
+        "Medical and health"
+      ],
+      "hosts": [
+        "rmur.edu.pk",
+        "www.rmur.edu.pk"
+      ],
+      "entryPages": [
+        "https://rmur.edu.pk/admission-page/",
+        "https://rmur.edu.pk/scholarships/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "MBBS through UHS."
+    },
+    {
+      "id": "lumhs",
+      "name": "Liaquat University of Medical and Health Sciences",
+      "kind": "university",
+      "aliases": [
+        "LUMHS",
+        "Liaquat University of Medical"
+      ],
+      "fields": [
+        "Medical and health"
+      ],
+      "hosts": [
+        "www.lumhs.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.lumhs.edu.pk/admissions/mbbs-bds.php",
+        "https://www.lumhs.edu.pk/admissions/undergraduate_admission.php"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Jamshoro. robots.txt 404 (no rules)."
+    },
+    {
+      "id": "aimc",
+      "name": "Allama Iqbal Medical College",
+      "kind": "university",
+      "aliases": [
+        "AIMC",
+        "Allama Iqbal Medical College"
+      ],
+      "fields": [
+        "Medical and health"
+      ],
+      "hosts": [
+        "aimc.edu.pk",
+        "www.aimc.edu.pk"
+      ],
+      "entryPages": [
+        "https://aimc.edu.pk/undergraduate-programs/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Lahore. MBBS through UHS."
+    },
+    {
+      "id": "uvas",
+      "name": "University of Veterinary and Animal Sciences",
+      "kind": "university",
+      "aliases": [
+        "UVAS",
+        "University of Veterinary and Animal Sciences"
+      ],
+      "fields": [
+        "Medical and health",
+        "Agriculture"
+      ],
+      "hosts": [
+        "www.uvas.edu.pk",
+        "uvas.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.uvas.edu.pk/Admissions/undergraduate/index.htm",
+        "https://www.uvas.edu.pk/UAFA/index.php"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Lahore. DVM, Pharm-D. robots.txt 404 (no rules)."
+    },
+    {
+      "id": "uet-taxila",
+      "name": "University of Engineering and Technology Taxila",
+      "kind": "university",
+      "aliases": [
+        "UET Taxila",
+        "University of Engineering and Technology Taxila"
+      ],
+      "fields": [
+        "Engineering",
+        "Computing"
+      ],
+      "hosts": [
+        "www.uettaxila.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.uettaxila.edu.pk/UGprogram.aspx",
+        "https://www.uettaxila.edu.pk/ScholarshipsNotices.aspx"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "admissions.uettaxila.edu.pk disallows automated access in robots.txt and is not listed."
+    },
+    {
+      "id": "muet",
+      "name": "Mehran University of Engineering and Technology",
+      "kind": "university",
+      "aliases": [
+        "MUET",
+        "Mehran University"
+      ],
+      "fields": [
+        "Engineering",
+        "Computing"
+      ],
+      "hosts": [
+        "www.muet.edu.pk",
+        "sfao.muet.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.muet.edu.pk/admissions/undergraduate-programs",
+        "https://www.muet.edu.pk/admissions/undergraduate-programs/bs-programs"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Jamshoro."
+    },
+    {
+      "id": "uaar",
+      "name": "PMAS Arid Agriculture University Rawalpindi",
+      "kind": "university",
+      "aliases": [
+        "UAAR",
+        "Arid Agriculture University",
+        "PMAS Arid"
+      ],
+      "fields": [
+        "Agriculture",
+        "General"
+      ],
+      "hosts": [
+        "uaar.edu.pk",
+        "www.uaar.edu.pk"
+      ],
+      "entryPages": [
+        "https://uaar.edu.pk/admissions/",
+        "https://uaar.edu.pk/src/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "University of Agriculture Faisalabad (uaf.edu.pk) is not listed: its TLS certificate chain is incomplete."
+    },
+    {
+      "id": "sau",
+      "name": "Sindh Agriculture University Tandojam",
+      "kind": "university",
+      "aliases": [
+        "SAU",
+        "Sindh Agriculture University"
+      ],
+      "fields": [
+        "Agriculture"
+      ],
+      "hosts": [
+        "www.sau.edu.pk",
+        "sau.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.sau.edu.pk/admissions.php",
+        "https://www.sau.edu.pk/financial-aid.php"
+      ],
+      "probedOn": "2026-11-24"
+    },
+    {
+      "id": "aup",
+      "name": "The University of Agriculture Peshawar",
+      "kind": "university",
+      "aliases": [
+        "AUP",
+        "Agriculture University Peshawar",
+        "University of Agriculture Peshawar"
+      ],
+      "fields": [
+        "Agriculture"
+      ],
+      "hosts": [
+        "www.aup.edu.pk",
+        "aup.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.aup.edu.pk/a/undergraduate-admissions",
+        "https://www.aup.edu.pk/pages/scholarships"
+      ],
+      "probedOn": "2026-11-24"
+    },
+    {
+      "id": "iobm",
+      "name": "Institute of Business Management",
+      "kind": "university",
+      "aliases": [
+        "IoBM",
+        "Institute of Business Management"
+      ],
+      "fields": [
+        "Business",
+        "Computing"
+      ],
+      "hosts": [
+        "iobm.edu.pk",
+        "www.iobm.edu.pk"
+      ],
+      "entryPages": [
+        "https://iobm.edu.pk/undergraduate-requirements/",
+        "https://iobm.edu.pk/scholarships/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Karachi. SZABIST and Lahore School of Economics are not listed (TLS certificate errors); the robots.txt of Sukkur IBA disallows its admission pages."
+    },
+    {
+      "id": "numl",
+      "name": "National University of Modern Languages",
+      "kind": "university",
+      "aliases": [
+        "NUML",
+        "National University of Modern Languages"
+      ],
+      "fields": [
+        "General",
+        "Computing",
+        "Business"
+      ],
+      "hosts": [
+        "www.numl.edu.pk",
+        "numl.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.numl.edu.pk/admission/eligibility",
+        "https://www.numl.edu.pk/scholarships/all"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Islamabad."
+    },
+    {
+      "id": "bzu",
+      "name": "Bahauddin Zakariya University Multan",
+      "kind": "university",
+      "aliases": [
+        "BZU",
+        "Bahauddin Zakariya University",
+        "Bahauddin Zakariya"
+      ],
+      "fields": [
+        "General",
+        "Agriculture",
+        "Law",
+        "Business"
+      ],
+      "hosts": [
+        "bzu.edu.pk",
+        "www.bzu.edu.pk"
+      ],
+      "entryPages": [
+        "https://bzu.edu.pk/latest-news.php?cID=2",
+        "https://bzu.edu.pk/scholarship-cell.php"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "robots.txt 404 (no rules)."
+    },
+    {
+      "id": "gcu",
+      "name": "Government College University Lahore",
+      "kind": "university",
+      "aliases": [
+        "GCU",
+        "GC University",
+        "Government College University"
+      ],
+      "fields": [
+        "General",
+        "Computing"
+      ],
+      "hosts": [
+        "gcu.edu.pk",
+        "www.gcu.edu.pk"
+      ],
+      "entryPages": [
+        "https://gcu.edu.pk/admissions.php?pg=bs-program",
+        "https://gcu.edu.pk/financial-aid.php"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "www.gcu.edu.pk did not resolve; the apex host works."
+    },
+    {
+      "id": "uhs",
+      "name": "University of Health Sciences Lahore",
+      "kind": "admission_body",
+      "aliases": [
+        "UHS",
+        "University of Health Sciences"
+      ],
+      "fields": [
+        "Medical and health"
+      ],
+      "hosts": [
+        "www.uhs.edu.pk",
+        "uhs.edu.pk"
+      ],
+      "entryPages": [
+        "https://www.uhs.edu.pk/"
+      ],
+      "probedOn": "2026-11-24",
+      "notes": "Conducts admissions to Punjab public and private MBBS/BDS colleges (KEMU, Nishtar, FJMU, RMU, AIMC ...). PMDC (pmdc.pk, MDCAT) answered HTTP 500 for robots.txt (treated as disallow-all) and is not listed."
+    }
+  ],
+  "featured": {
+    "Medical and health": [
+      "aku",
+      "kemu",
+      "nums",
+      "duhs",
+      "fjmu",
+      "rmu",
+      "nishtar",
+      "lumhs",
+      "kmu"
+    ],
+    "Computing": [
+      "fast-nuces",
+      "nust",
+      "comsats",
+      "lums",
+      "itu",
+      "giki"
+    ],
+    "Engineering": [
+      "nust",
+      "uet-lahore",
+      "giki",
+      "pieas",
+      "ned",
+      "uet-taxila"
+    ],
+    "Business": [
+      "lums",
+      "iba-karachi",
+      "iobm",
+      "nust"
+    ],
+    "Agriculture": [
+      "uaar",
+      "uvas",
+      "aup",
+      "sau"
+    ],
+    "Law": [
+      "lums",
+      "pu",
+      "iiui",
+      "uok"
+    ],
+    "General": [
+      "qau",
+      "pu",
+      "gcu",
+      "uok",
+      "numl"
+    ]
+  }
+}

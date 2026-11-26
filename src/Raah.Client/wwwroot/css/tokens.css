@@ -1,0 +1,53 @@
+/* RAAH design tokens. Components use only these variables — no ad-hoc colours. */
+:root {
+    /* Brand: deep teal / forest green on warm off-white. */
+    --color-primary: #145c55;
+    --color-primary-strong: #0e4440;
+    --color-primary-soft: #e3efec;
+    --color-surface: #ffffff;
+    --color-background: #f7f5f0;
+    --color-border: #dcd8cf;
+    --color-text: #1f2523;
+    --color-text-muted: #5b625f;
+    --color-focus: #f2b134;
+    /* Brand accent: the destination point of the RAAH route mark; used sparingly. */
+    --color-accent: #d9971a;
+    --color-on-primary: #ffffff;
+    --color-surface-sunken: #f1eee7;
+
+    /* Status tones (always shown with a text label). */
+    --color-positive: #1f6f43;
+    --color-positive-soft: #e5f2ea;
+    --color-caution: #8a5a00;
+    --color-caution-soft: #fbf0d9;
+    --color-negative: #a3302a;
+    --color-negative-soft: #f8e5e3;
+    --color-neutral: #545b59;
+    --color-neutral-soft: #eceae5;
+
+    /* Type */
+    --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --text-xs: 0.78rem;
+    --text-sm: 0.875rem;
+    --text-md: 1rem;
+    --text-lg: 1.2rem;
+    --text-xl: 1.6rem;
+    --text-2xl: 2.1rem;
+
+    /* Spacing scale (4px base) */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --shadow-card: 0 1px 2px rgba(31, 37, 35, 0.06);
+    --shadow-raised: 0 1px 2px rgba(31, 37, 35, 0.06), 0 4px 12px rgba(31, 37, 35, 0.05);
+    --content-width: 64rem;
+}

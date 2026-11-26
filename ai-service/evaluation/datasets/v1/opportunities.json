@@ -1,0 +1,184 @@
+{
+  "version": "v1",
+  "referenceDate": "2026-11-23",
+  "reviewStatus": "DRAFT: labelled by the AI assistant from the captured page text. The four labelling conventions in README.md were approved by the user on 2026-11-23; the individual labels (values, quotes, expected classifications) still need a human check before results are reported as final.",
+  "opportunities": [
+    {
+      "id": "doec-general",
+      "document": "doecgb_general_criteria.html",
+      "synthetic": false,
+      "scoring": {
+        "nameKeywords": ["General"],
+        "typeAnyOf": ["Admission", null],
+        "requiredDocumentKeywords": ["attested"],
+        "acceptableExtraPassages": [
+          "Applicant must check the eligibility criteria from relevant university website",
+          "Form processing fee Rs. 100"
+        ]
+      },
+      "gold": {
+        "describes_specific_opportunity": true,
+        "name": "Nominations Against BS General Seats",
+        "name_quote": "Eligibility Criteria for Nominations Against BS General Seats",
+        "required_documents": [
+          {"name": "Attested certificates, transcripts and degrees", "quote": "Certificates/Transcript/Degrees to be attached must be attested"}
+        ],
+        "procedure_steps": ["Pay the form processing fee of Rs. 100 at MCB Bank"],
+        "procedure_quote": "Form processing fee Rs. 100",
+        "conditions": [
+          {"condition_type": "Domicile", "operator": "In", "text_values": ["Gilgit-Baltistan"], "description": "Applicant must be a citizen of Gilgit-Baltistan", "mandatory": true, "quote": "Applicant must be a citizen of Gilgit-Baltistan"},
+          {"condition_type": "Other", "description": "Eligibility criteria are the same as set by the relevant universities", "mandatory": true, "quote": "Eligibility criteria will be same as set by the relevant universities"},
+          {"condition_type": "Other", "description": "LAT test required for LLB (5 years) applicants", "mandatory": false, "quote": "LAT test required for the students applying in LLB (5 Years) program"}
+        ]
+      }
+    },
+    {
+      "id": "doec-engineering",
+      "document": "doecgb_engineering_criteria.html",
+      "synthetic": false,
+      "scoring": {
+        "nameKeywords": ["Engineering"],
+        "typeAnyOf": ["Admission", null],
+        "requiredDocumentKeywords": [],
+        "acceptableExtraPassages": [
+          "In case of any change in basic eligibility criteria by the admitting institution/province",
+          "having a minimum of twelve years of education"
+        ]
+      },
+      "gold": {
+        "describes_specific_opportunity": true,
+        "name": "Engineering reserved seats for Gilgit-Baltistan",
+        "name_quote": "Basic Eligibility for Engineering reserved seats for Gilgit-Baltistan",
+        "conditions": [
+          {"condition_type": "MinPercentage", "operator": "Gte", "number_value": 60, "unit": "percent", "description": "Minimum 60% marks in HSSC / F.Sc", "mandatory": true, "quote": "obtaining minimum 60 % marks, in Higher Secondary School Certificate (HSSC) or F.Sc"},
+          {"condition_type": "Domicile", "operator": "In", "text_values": ["Gilgit-Baltistan"], "description": "Gilgit-Baltistan domicile", "mandatory": true, "quote": "must possess Gilgit-Baltistan's domicile"},
+          {"condition_type": "Other", "description": "Qualify the entry test of the respective province/region for the current session", "mandatory": true, "quote": "The applicant must qualify the entry test of respective provinces/regions for the current academic session"}
+        ]
+      }
+    },
+    {
+      "id": "doec-medical",
+      "document": "doecgb_medical_criteria.html",
+      "synthetic": false,
+      "scoring": {
+        "nameKeywords": ["MBBS"],
+        "typeAnyOf": ["Admission", null],
+        "requiredDocumentKeywords": [],
+        "acceptableExtraPassages": [
+          "In case of any change in the basic eligibility criteria by PMC/province",
+          "the marks of Elective Subjects will be considered for determination of merit",
+          "having a minimum of twelve years of education"
+        ]
+      },
+      "gold": {
+        "describes_specific_opportunity": true,
+        "name": "MBBS and BDS reserved seats for Gilgit-Baltistan",
+        "name_quote": "Basic Eligibility for MBBS and BDS reserved seats for Gilgit-Baltistan",
+        "conditions": [
+          {"condition_type": "MinPercentage", "operator": "Gte", "number_value": 65, "unit": "percent", "description": "Minimum 65% marks in HSSC / F.Sc (Pre-Medical)", "mandatory": true, "any_of_group": "academic", "quote": "obtaining minimum sixty five percent marks (65%) in Higher Secondary School Certificate (HSSC)"},
+          {"condition_type": "MinPercentage", "operator": "Gte", "number_value": 70, "unit": "percent", "description": "Minimum 70% in a foreign examination certified by IBCC as equivalent to HSSC", "mandatory": true, "any_of_group": "academic", "quote": "obtaining minimum seventy percent marks in aggregate, in an examination of a course from a foreign university"},
+          {"condition_type": "Domicile", "operator": "In", "text_values": ["Gilgit-Baltistan"], "description": "Domicile of Gilgit-Baltistan", "mandatory": true, "quote": "must possess Domicile of Gilgit-Baltistan"},
+          {"condition_type": "Other", "description": "Pass the entry test for the current session as per PMC criteria", "mandatory": true, "quote": "The applicant must pass the entry test for the current session as per PMC criteria"}
+        ]
+      }
+    },
+    {
+      "id": "doec-dvm",
+      "document": "doecgb_dvm_criteria.html",
+      "synthetic": false,
+      "scoring": {
+        "nameKeywords": ["DVM"],
+        "typeAnyOf": ["Admission", null],
+        "requiredDocumentKeywords": ["attested"],
+        "acceptableExtraPassages": [
+          "candidate has to submit a bond agreement",
+          "Applicant must check the eligibility criteria from relevant university website"
+        ]
+      },
+      "gold": {
+        "describes_specific_opportunity": true,
+        "name": "Nominations Against DVM, Pharm-D & BSc Agriculture Quota Seats",
+        "name_quote": "Eligibility Criteria for Nominations Against DVM, Pharm-D & BSc Agriculture Quota Seats",
+        "required_documents": [
+          {"name": "Attested certificates, transcripts and degrees", "quote": "Certificates/Transcript/Degrees to be attached must be attested"}
+        ],
+        "conditions": [
+          {"condition_type": "Domicile", "operator": "In", "text_values": ["Gilgit-Baltistan"], "description": "Applicant must be a citizen of Gilgit-Baltistan", "mandatory": true, "quote": "Applicant must be a citizen of Gilgit-Baltistan"},
+          {"condition_type": "Other", "description": "Eligibility criteria are the same as set by the relevant universities", "mandatory": true, "quote": "Eligibility criteria will be same as set by the relevant universities"}
+        ]
+      }
+    },
+    {
+      "id": "doec-nest",
+      "document": "doecgb_nest_scholarships_criteria.html",
+      "synthetic": false,
+      "scoring": {
+        "nameKeywords": ["NEST"],
+        "typeAnyOf": ["Scholarship", null],
+        "requiredDocumentKeywords": [],
+        "acceptableExtraPassages": [
+          "Applicant must check the eligibility criteria from relevant university website"
+        ]
+      },
+      "gold": {
+        "describes_specific_opportunity": true,
+        "name": "NEST Scholarships",
+        "name_quote": "NEST Scholarships Criteria",
+        "opportunity_type": "Scholarship",
+        "opportunity_type_quote": "NEST Scholarships Criteria",
+        "conditions": [
+          {"condition_type": "Domicile", "operator": "In", "text_values": ["Gilgit-Baltistan"], "description": "Applicant must be a citizen of Gilgit-Baltistan", "mandatory": true, "quote": "Applicant must be a citizen of Gilgit-Baltistan"},
+          {"condition_type": "MinPercentage", "operator": "Gte", "number_value": 50, "unit": "percent", "description": "50% Marks in HSSC", "mandatory": true, "quote": "50% Marks in HSSC"},
+          {"condition_type": "Other", "description": "Eligibility criteria are the same as set by the relevant universities", "mandatory": true, "quote": "Eligibility criteria will be same as set by the relevant universities"}
+        ]
+      }
+    },
+    {
+      "id": "synthetic-need-based",
+      "synthetic": true,
+      "syntheticText": "Synthetic evaluation case (not a real opportunity). Applicants must hold a Gilgit-Baltistan domicile. Applicants must have obtained at least 60% marks in HSSC. Monthly household income must not exceed PKR 45,000.",
+      "gold": {
+        "describes_specific_opportunity": true,
+        "name": "Synthetic need-based scholarship",
+        "name_quote": "Synthetic evaluation case",
+        "conditions": [
+          {"condition_type": "Domicile", "operator": "In", "text_values": ["Gilgit-Baltistan"], "description": "Gilgit-Baltistan domicile", "mandatory": true, "quote": "Applicants must hold a Gilgit-Baltistan domicile"},
+          {"condition_type": "MinPercentage", "operator": "Gte", "number_value": 60, "unit": "percent", "description": "60% marks in HSSC", "mandatory": true, "quote": "at least 60% marks in HSSC"},
+          {"condition_type": "MaxHouseholdIncome", "operator": "Lte", "number_value": 45000, "unit": "pkr_per_month", "description": "Household income at most PKR 45,000 per month", "mandatory": true, "quote": "Monthly household income must not exceed PKR 45,000"}
+        ]
+      }
+    },
+    {
+      "id": "synthetic-age-degree",
+      "synthetic": true,
+      "syntheticText": "Synthetic evaluation case (not a real opportunity). Applicants must not be older than 22 years on the closing date. Open to students of Computer Science or Software Engineering. Minimum 60% marks in HSSC. Applications close on 31 December 2026.",
+      "gold": {
+        "describes_specific_opportunity": true,
+        "name": "Synthetic age and degree case",
+        "name_quote": "Synthetic evaluation case",
+        "closes_on": "2026-12-31",
+        "closes_on_quote": "Applications close on 31 December 2026",
+        "conditions": [
+          {"condition_type": "MaxAge", "operator": "Lte", "number_value": 22, "unit": "years", "description": "At most 22 years old on the closing date", "mandatory": true, "quote": "must not be older than 22 years on the closing date"},
+          {"condition_type": "DegreeProgram", "operator": "In", "text_values": ["Computer Science", "Software Engineering"], "description": "Computer Science or Software Engineering students", "mandatory": true, "quote": "Open to students of Computer Science or Software Engineering"},
+          {"condition_type": "MinPercentage", "operator": "Gte", "number_value": 60, "unit": "percent", "description": "Minimum 60% marks in HSSC", "mandatory": true, "quote": "Minimum 60% marks in HSSC"}
+        ]
+      }
+    },
+    {
+      "id": "synthetic-expired",
+      "synthetic": true,
+      "syntheticText": "Synthetic evaluation case (not a real opportunity). Minimum 50% marks in HSSC. Applications closed on 1 October 2026.",
+      "gold": {
+        "describes_specific_opportunity": true,
+        "name": "Synthetic expired case",
+        "name_quote": "Synthetic evaluation case",
+        "closes_on": "2026-10-01",
+        "closes_on_quote": "Applications closed on 1 October 2026",
+        "conditions": [
+          {"condition_type": "MinPercentage", "operator": "Gte", "number_value": 50, "unit": "percent", "description": "Minimum 50% marks in HSSC", "mandatory": true, "quote": "Minimum 50% marks in HSSC"}
+        ]
+      }
+    }
+  ]
+}

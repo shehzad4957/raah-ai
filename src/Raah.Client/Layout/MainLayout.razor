@@ -1,0 +1,75 @@
+﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject AuthSession Session
+@inject NavigationManager Nav
+
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="" aria-label="RAAH home">
+            <BrandMark />
+            <span class="brand-words">
+                <span class="brand-text">RAAH <span class="brand-urdu" lang="ur" dir="rtl">راہ</span></span>
+                <span class="brand-sub">Education Opportunity Navigator</span>
+            </span>
+        </a>
+        @if (Session.IsSignedIn)
+        {
+            <nav class="topnav" aria-label="Main">
+                <NavLink href="start">New search</NavLink>
+                <NavLink href="runs">My searches</NavLink>
+                <span class="topnav-user" title="Signed in">@Session.User?.FullName</span>
+                <button class="btn btn-link" type="button" @onclick="SignOutAsync">Sign out</button>
+            </nav>
+        }
+        else
+        {
+            <nav class="topnav" aria-label="Account">
+                <NavLink href="login">Sign in</NavLink>
+                <NavLink class="btn btn-primary btn-small" href="register">Create account</NavLink>
+            </nav>
+        }
+    </div>
+</header>
+
+<main id="main" class="container page">
+    @if (_restoring)
+    {
+        <LoadingIndicator Text="Loading…" />
+    }
+    else
+    {
+        @Body
+    }
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <div class="footer-brand">
+            <BrandMark Size="20" />
+            <span><strong>RAAH</strong> reads official sources only and never submits applications for you.</span>
+        </div>
+        <p class="footer-note">Always confirm details on the official website before applying. Final eligibility is decided by the sponsor.</p>
+    </div>
+</footer>
+
+@code {
+    private bool _restoring = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Session.Changed += OnSessionChanged;
+        await Session.RestoreAsync();
+        _restoring = false;
+    }
+
+    private async Task SignOutAsync()
+    {
+        await Session.SignOutAsync();
+        Nav.NavigateTo("login");
+    }
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Session.Changed -= OnSessionChanged;
+}

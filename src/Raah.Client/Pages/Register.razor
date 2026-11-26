@@ -1,0 +1,58 @@
+@page "/register"
+@inject IAuthApi Auth
+@inject AuthSession Session
+@inject NavigationManager Nav
+
+<PageTitle>Create account — RAAH</PageTitle>
+
+<section class="narrow auth-card">
+    <BrandMark Size="40" />
+    <h1>Create your account</h1>
+    <p class="muted">Your profile and searches are private to your account.</p>
+    <EditForm Model="_model" OnValidSubmit="SubmitAsync" FormName="register">
+        <DataAnnotationsValidator />
+        <ServerValidation @ref="_server" />
+        <Alert Message="@_error" />
+        <div class="field">
+            <label for="name">Full name</label>
+            <InputText id="name" autocomplete="name" @bind-Value="_model.FullName" />
+            <ValidationMessage For="() => _model.FullName" />
+        </div>
+        <div class="field">
+            <label for="email">Email</label>
+            <InputText id="email" type="email" autocomplete="email" @bind-Value="_model.Email" />
+            <ValidationMessage For="() => _model.Email" />
+        </div>
+        <div class="field">
+            <label for="password">Password <span class="hint">at least 10 characters</span></label>
+            <InputText id="password" type="password" autocomplete="new-password" @bind-Value="_model.Password" />
+            <ValidationMessage For="() => _model.Password" />
+        </div>
+        <button class="btn btn-primary" type="submit" disabled="@_busy">@(_busy ? "Creating account…" : "Create account")</button>
+    </EditForm>
+    <p class="muted">Already registered? <a href="login">Sign in</a></p>
+</section>
+
+@code {
+    private readonly RegisterRequest _model = new();
+    private ServerValidation? _server;
+    private string? _error;
+    private bool _busy;
+
+    private async Task SubmitAsync()
+    {
+        _busy = true;
+        _error = null;
+        var result = await Auth.RegisterAsync(_model);
+        _busy = false;
+        if (!result.Success || result.Data is null)
+        {
+            var unplaced = _server?.Display(result.Errors) ?? [];
+            _error = unplaced.Count > 0 ? string.Join(" ", unplaced) : result.Errors.Count > 0 ? null : result.Message;
+            return;
+        }
+
+        await Session.SignInAsync(result.Data);
+        Nav.NavigateTo("start");
+    }
+}

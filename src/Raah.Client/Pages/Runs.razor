@@ -1,0 +1,67 @@
+@page "/runs"
+@inject IRunsApi RunsApi
+
+<PageTitle>My searches — RAAH</PageTitle>
+
+<RequireAuth>
+    <header class="page-head form-actions">
+        <h1>My searches</h1>
+        <a class="btn btn-primary btn-small" href="start">New search</a>
+    </header>
+    @if (_loading)
+    {
+        <LoadingIndicator />
+    }
+    else if (_error is not null)
+    {
+        <Alert Message="@_error" />
+    }
+    else if (_runs.Count == 0)
+    {
+        <div class="empty">
+            <p>You have not run a search yet.</p>
+            <a class="btn btn-primary" href="start">Start your first search</a>
+        </div>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr><th scope="col">Started</th><th scope="col">Request</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var run in _runs)
+                {
+                    <tr>
+                        <td>@run.CreatedAt.ToLocalTime().ToString("d MMM yyyy, HH:mm")</td>
+                        <td>@(string.IsNullOrWhiteSpace(run.RequestText) ? "Saved profile" : run.RequestText)</td>
+                        <td><StatusBadge Label="@Display.RunState(run.State)" Tone="@Display.RunTone(run.State)" /></td>
+                        <td>
+                            <a href="@(run.State is "Completed" or "NeedsHumanReview" ? $"runs/{run.RunId}/results" : $"runs/{run.RunId}")">Open</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</RequireAuth>
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private IReadOnlyList<RunSummaryDto> _runs = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await RunsApi.ListAsync();
+        _loading = false;
+        if (result.Success && result.Data is not null)
+        {
+            _runs = result.Data.Items;
+        }
+        else
+        {
+            _error = result.Message;
+        }
+    }
+}

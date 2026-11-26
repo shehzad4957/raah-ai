@@ -1,0 +1,55 @@
+@page "/login"
+@inject IAuthApi Auth
+@inject AuthSession Session
+@inject NavigationManager Nav
+
+<PageTitle>Sign in — RAAH</PageTitle>
+
+<section class="narrow auth-card">
+    <BrandMark Size="40" />
+    <h1>Sign in</h1>
+    <EditForm Model="_model" OnValidSubmit="SubmitAsync" FormName="login">
+        <DataAnnotationsValidator />
+        <Alert Message="@_error" />
+        <div class="field">
+            <label for="email">Email</label>
+            <InputText id="email" type="email" autocomplete="email" @bind-Value="_model.Email" />
+            <ValidationMessage For="() => _model.Email" />
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <InputText id="password" type="password" autocomplete="current-password" @bind-Value="_model.Password" />
+            <ValidationMessage For="() => _model.Password" />
+        </div>
+        <button class="btn btn-primary" type="submit" disabled="@_busy">@(_busy ? "Signing in…" : "Sign in")</button>
+    </EditForm>
+    <p class="muted">New to RAAH? <a href="register">Create an account</a></p>
+</section>
+
+@code {
+    [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
+
+    private readonly LoginRequest _model = new();
+    private string? _error;
+    private bool _busy;
+
+    private async Task SubmitAsync()
+    {
+        _busy = true;
+        _error = null;
+        var result = await Auth.LoginAsync(_model);
+        _busy = false;
+        if (!result.Success || result.Data is null)
+        {
+            _error = result.Message;
+            return;
+        }
+
+        await Session.SignInAsync(result.Data);
+        Nav.NavigateTo(SafeReturnUrl(ReturnUrl));
+    }
+
+    /// <summary>Only same-site relative paths are allowed as return targets (no open redirect).</summary>
+    internal static string SafeReturnUrl(string? url) =>
+        string.IsNullOrWhiteSpace(url) || url.Contains("//") || url.Contains(':') || url.StartsWith('\\') ? "start" : url.TrimStart('/');
+}

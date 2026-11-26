@@ -1,0 +1,26 @@
+{
+  "doecgb_general_criteria.html": {
+    "url": "https://www.doecgb.gov.pk/nominations/general/criteria",
+    "fetchedAt": "2026-11-23T15:20:15+00:00",
+    "sha256": "56f12881d1209271ec75135840a8004b98a2e4329b6a81eb38f5d0062e6ffa7d",
+    "contentType": "text/html; charset=UTF-8"
+  },
+  "doecgb_scholarships_apply_online.html": {
+    "url": "https://www.doecgb.gov.pk/scholarships/apply-online",
+    "fetchedAt": "2026-11-23T15:20:18+00:00",
+    "sha256": "01fc52e1fac023c4aede6345570c6495a576e77b2996a8d89efc43c9a3eac743",
+    "contentType": "text/html; charset=UTF-8"
+  },
+  "hec_home.html": {
+    "url": "https://www.hec.gov.pk/english/Pages/default.aspx",
+    "fetchedAt": "2026-11-23T15:20:20+00:00",
+    "sha256": "e24b671f0fdb39d5030ed624b6e0035b273d5280788c9007c7529d971c2ebbd4",
+    "contentType": "text/html; charset=utf-8"
+  },
+  "hec_announcements.html": {
+    "url": "https://www.hec.gov.pk/english/HECAnnouncements/Pages/Announcements.aspx",
+    "fetchedAt": "2026-11-23T15:30:43+00:00",
+    "sha256": "98be2c20f14b98cb0c3deecefdbb841734961c5ea69d6cb29fcb8f3ba8c721a1",
+    "contentType": "text/html; charset=utf-8"
+  }
+}

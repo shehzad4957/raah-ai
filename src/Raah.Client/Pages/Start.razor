@@ -1,0 +1,220 @@
+@page "/start"
+@inject IProfileApi Profiles
+@inject IRunsApi Runs
+@inject NavigationManager Nav
+
+<PageTitle>New search — RAAH</PageTitle>
+
+<RequireAuth>
+    <h1>Tell RAAH about yourself</h1>
+    <p class="lead">RAAH uses these details to check each requirement. Leave a field empty if you are not sure — RAAH will tell you what to confirm instead of guessing.</p>
+
+    @if (_loading)
+    {
+        <LoadingIndicator Text="Loading your profile…" />
+    }
+    else
+    {
+        <EditForm Model="_profile" OnValidSubmit="SubmitAsync" FormName="start" class="form">
+            <DataAnnotationsValidator />
+            <ServerValidation @ref="_server" />
+            <Alert Message="@_error" />
+
+            <fieldset>
+                <legend>Where you are from</legend>
+                <div class="grid-3">
+                    <div class="field">
+                        <label for="region">Region / province</label>
+                        <InputText id="region" @bind-Value="_profile.Region" placeholder="Gilgit-Baltistan" />
+                        <ValidationMessage For="() => _profile.Region" />
+                    </div>
+                    <div class="field">
+                        <label for="district">District</label>
+                        <InputText id="district" @bind-Value="_profile.District" placeholder="Ghanche" />
+                    </div>
+                    <div class="field">
+                        <label for="domicile">Domicile <span class="hint">as on your certificate</span></label>
+                        <InputText id="domicile" @bind-Value="_profile.Domicile" placeholder="Ghanche" />
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div class="field">
+                        <label for="nationality">Nationality</label>
+                        <InputText id="nationality" @bind-Value="_profile.Nationality" placeholder="Pakistani" />
+                    </div>
+                    <div class="field">
+                        <label for="dob">Date of birth <span class="hint">optional, for age limits</span></label>
+                        <InputDate id="dob" @bind-Value="_profile.DateOfBirth" />
+                        <ValidationMessage For="() => _profile.DateOfBirth" />
+                    </div>
+                    <div class="field">
+                        <label for="income">Household income per month (PKR) <span class="hint">optional</span></label>
+                        <InputNumber id="income" @bind-Value="_profile.HouseholdMonthlyIncomePkr" />
+                        <ValidationMessage For="() => _profile.HouseholdMonthlyIncomePkr" />
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Your studies</legend>
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="level">Highest qualification passed</label>
+                        <InputSelect id="level" @bind-Value="_profile.EducationLevel">
+                            <option value="">Select…</option>
+                            @foreach (var level in EducationLevels.All)
+                            {
+                                <option value="@level">@level</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => _profile.EducationLevel" />
+                    </div>
+                    <div class="field">
+                        <label for="degree">Degree you want to study</label>
+                        <InputText id="degree" @bind-Value="_profile.DesiredDegree" placeholder="BS Computer Science" />
+                    </div>
+                    <div class="field">
+                        <label for="institution">University you want to apply to <span class="hint">optional</span></label>
+                        <InputText id="institution" @bind-Value="_profile.TargetInstitution" placeholder="COMSATS" />
+                        <ValidationMessage For="() => _profile.TargetInstitution" />
+                    </div>
+                </div>
+
+                <h3 class="subhead">Results</h3>
+                @for (var i = 0; i < _profile.AcademicRecords.Count; i++)
+                {
+                    var record = _profile.AcademicRecords[i];
+                    var index = i;
+                    <div class="record">
+                        <div class="grid-4">
+                            <div class="field">
+                                <label for="rec-level-@index">Qualification</label>
+                                <InputSelect id="@($"rec-level-{index}")" @bind-Value="record.Level">
+                                    @foreach (var level in EducationLevels.All)
+                                    {
+                                        <option value="@level">@(level == "Intermediate" ? "Intermediate (FSc / FA / ICS)" : level == "Matric" ? "Matric (SSC)" : level)</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                            <div class="field">
+                                <label for="rec-obtained-@index">Marks obtained</label>
+                                <InputNumber id="@($"rec-obtained-{index}")" @bind-Value="record.ObtainedMarks" />
+                                <ValidationMessage For="() => record.ObtainedMarks" />
+                            </div>
+                            <div class="field">
+                                <label for="rec-total-@index">Total marks</label>
+                                <InputNumber id="@($"rec-total-{index}")" @bind-Value="record.TotalMarks" />
+                                <ValidationMessage For="() => record.TotalMarks" />
+                            </div>
+                            <div class="field">
+                                <label for="rec-pct-@index">Percentage <span class="hint">if no marks</span></label>
+                                <InputNumber id="@($"rec-pct-{index}")" @bind-Value="record.Percentage" />
+                                <ValidationMessage For="() => record.Percentage" />
+                            </div>
+                        </div>
+                        <button class="btn btn-link" type="button" @onclick="() => _profile.AcademicRecords.RemoveAt(index)">Remove this result</button>
+                    </div>
+                }
+                <button class="btn btn-secondary btn-small" type="button" @onclick="AddRecord">Add a result</button>
+            </fieldset>
+
+            <fieldset>
+                <legend>What are you looking for? <span class="hint">optional</span></legend>
+                <div class="field">
+                    <label for="request">Describe your goal in your own words</label>
+                    <InputTextArea id="request" rows="3" @bind-Value="_run.RequestText"
+                                   placeholder="I am from Ghanche, Gilgit-Baltistan. I want to study BS Computer Science. Find scholarships in Pakistan I may qualify for." />
+                    <p class="hint">Do not include your phone number or email — RAAH removes them anyway.</p>
+                </div>
+            </fieldset>
+
+            <div class="consent">
+                <label>
+                    <InputCheckbox @bind-Value="_run.AiProcessingConsent" />
+                    I agree that my profile details and request are sent to Google's Gemini AI service to find and explain
+                    opportunities for this search. My name, email and phone number are never sent.
+                </label>
+                @if (_consentMissing)
+                {
+                    <div class="validation-message">Please give consent to start a search.</div>
+                }
+            </div>
+
+            <button class="btn btn-primary" type="submit" disabled="@_busy">@(_busy ? "Starting…" : "Find opportunities")</button>
+        </EditForm>
+    }
+</RequireAuth>
+
+@code {
+    private UpdateProfileRequest _profile = new();
+    private readonly StartRunRequest _run = new();
+    private ServerValidation? _server;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _consentMissing;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var existing = await Profiles.GetAsync();
+        if (existing.Success && existing.Data is { } p)
+        {
+            _profile = new UpdateProfileRequest
+            {
+                Region = p.Region, District = p.District, Domicile = p.Domicile, Nationality = p.Nationality, EducationLevel = p.EducationLevel,
+                DesiredDegree = p.DesiredDegree, TargetInstitution = p.TargetInstitution, HouseholdMonthlyIncomePkr = p.HouseholdMonthlyIncomePkr, DateOfBirth = p.DateOfBirth,
+                AcademicRecords = p.AcademicRecords.ToList(),
+            };
+        }
+        else if (!existing.Success)
+        {
+            _error = existing.Message;
+        }
+
+        if (_profile.AcademicRecords.Count == 0)
+        {
+            AddRecord();
+        }
+
+        _loading = false;
+    }
+
+    private void AddRecord() => _profile.AcademicRecords.Add(new AcademicRecordDto { Level = "Intermediate" });
+
+    private async Task SubmitAsync()
+    {
+        _error = null;
+        _consentMissing = !_run.AiProcessingConsent;
+        if (_consentMissing)
+        {
+            return;
+        }
+
+        _busy = true;
+        // Empty result rows (no marks, percentage or CGPA) are dropped rather than saved as meaningless records.
+        _profile.AcademicRecords.RemoveAll(r => r.ObtainedMarks is null && r.TotalMarks is null && r.Percentage is null && r.Cgpa is null);
+        var saved = await Profiles.UpdateAsync(_profile);
+        if (!saved.Success)
+        {
+            _busy = false;
+            var unplaced = _server?.Display(saved.Errors) ?? [];
+            _error = saved.Errors.Count == 0 ? saved.Message : unplaced.Count > 0 ? string.Join(" ", unplaced) : "Please correct the highlighted fields.";
+            if (_profile.AcademicRecords.Count == 0)
+            {
+                AddRecord();
+            }
+
+            return;
+        }
+
+        var started = await Runs.StartAsync(_run);
+        _busy = false;
+        if (!started.Success || started.Data is null)
+        {
+            _error = started.Message;
+            return;
+        }
+
+        Nav.NavigateTo($"runs/{started.Data.RunId}");
+    }
+}

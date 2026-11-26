@@ -1,0 +1,28 @@
+{
+  "doecgb_engineering_criteria.html": {
+    "url": "https://www.doecgb.gov.pk/nominations/engineering/criteria",
+    "fetchedAt": "2026-11-23T17:08:46+00:00",
+    "sha256": "dbf302bb3191caad55c9d1934e93dc4edc7146d99fac4a915364649c68161063"
+  },
+  "doecgb_medical_criteria.html": {
+    "url": "https://www.doecgb.gov.pk/nominations/medical/criteria",
+    "fetchedAt": "2026-11-23T17:08:48+00:00",
+    "sha256": "5d5ea07ad4f06f74fd05d81daef399a1c07ae5e40a8eb961692940d5f78fb30c"
+  },
+  "doecgb_nest_scholarships_criteria.html": {
+    "url": "https://www.doecgb.gov.pk/nominations/nest-scholarships/criteria",
+    "fetchedAt": "2026-11-23T17:08:51+00:00",
+    "sha256": "00ea7c81a0210fca0f592ec578fd6f79272e73afb02272d535e614d8d5a95a46"
+  },
+  "doecgb_dvm_criteria.html": {
+    "url": "https://www.doecgb.gov.pk/nominations/dvm-dpt-bs-agriculture-d-pharmacy/criteria",
+    "fetchedAt": "2026-11-23T17:08:53+00:00",
+    "sha256": "b5d765d5d13d8a976f6c3f76228ed33fc44386b17124982bcdf3e61e98f29238"
+  },
+  "doecgb_general_criteria.html": {
+    "url": "https://www.doecgb.gov.pk/nominations/general/criteria",
+    "fetchedAt": "2026-11-23T15:20:15+00:00",
+    "sha256": "56f12881d1209271ec75135840a8004b98a2e4329b6a81eb38f5d0062e6ffa7d",
+    "contentType": "text/html; charset=UTF-8"
+  }
+}

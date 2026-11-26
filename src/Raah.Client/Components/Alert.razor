@@ -1,0 +1,21 @@
+@if (!string.IsNullOrWhiteSpace(Message) || ChildContent is not null)
+{
+    <div class="alert @Display.ToneClass(Tone)" role="@(Tone == Display.Tone.Negative ? "alert" : "status")">
+        @if (!string.IsNullOrWhiteSpace(Title))
+        {
+            <strong class="alert-title">@Title</strong>
+        }
+        @if (!string.IsNullOrWhiteSpace(Message))
+        {
+            <p>@Message</p>
+        }
+        @ChildContent
+    </div>
+}
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public Display.Tone Tone { get; set; } = Display.Tone.Negative;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

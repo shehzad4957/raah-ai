@@ -1,0 +1,8 @@
+<span class="badge @Display.ToneClass(Tone)">
+    <span class="badge-dot" aria-hidden="true"></span>@Label
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter] public Display.Tone Tone { get; set; } = Display.Tone.Neutral;
+}

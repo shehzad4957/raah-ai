@@ -1,0 +1,76 @@
+# Development Memory
+
+## Current state (2026-11-23)
+- Plan: Agentic Navigator brief (docs/ROADMAP.md). Stack unchanged; SQL Server kept (D-002).
+- Last completed: **Phase 10 — Frontend**; **Phase 11 in progress** — evaluation dataset v1 (draft labels, needs human review) and harness
+  `app/evaluation/` done; eligibility 56/56, 0 false-eligible. Live runs now go through Vertex AI (D-032), each one approved first.
+- Client: `src/Raah.Client` (Pages: Home, Login, Register, Start, Run, Results, Runs; Components; Services; State; ViewModels; css tokens).
+- Planning: `app/agents/planning.py`, prompt `prompts/planning.v1.md`.
+- Orchestration: `app/workflow/runner.py` (state machine), `app/agents/orchestrator.py` (ADK BaseAgent + InMemoryRunner),
+  `app/api/runs.py` (NDJSON), `app/agents/profile_parser.py` (prompt `profile.v1`). .NET: `ProfileController`, `RunsController`,
+  `Application/Runs/RunService`, `Infrastructure/Runs/*` (queue, worker, processor, result writer).
+- `RaahAi` is at migration `NavigatorRuns` (applied 2026-11-23). When Visual Studio runs the API, `bin/` is locked: use
+  `dotnet ef database update --no-build ...` and `dotnet test --artifacts-path <scratch>`; never stop the user's VS session.
+- Eligibility: `app/eligibility/engine.py`, `geography.py`, `app/agents/eligibility.py`. Extraction prompt now `extraction.v2`.
+- Verification: `app/verification/evidence.py`, `checks.py`, `app/agents/verification.py`. Open: D-020 (.NET OpportunityType nullable).
+- Swagger: Swashbuckle 11.0.1 at /swagger (Development only). Built-in Microsoft.AspNetCore.OpenApi removed (version conflict).
+- Extraction: `app/agents/extraction.py`, `app/llm/structured.py`, `app/tools/pdf_text.py`, `ocr.py`, prompt `prompts/extraction.v1.md`.
+- Discovery: `app/tools/safe_fetch.py`, `html_text.py`, `app/agents/discovery.py`, `search.py`, `app/workflow/events.py`. Live no-LLM run works.
+- Python contracts in `ai-service/app/schemas/`, tool catalogue `app/tools/registry.py`, allowlist `app/sources/official_sources.json`.
+- Git initialised on `main`, no commits.
+
+## What exists
+- .NET 10 `Raah.slnx`: Domain = navigator model (D-014) + identity; Contracts = response wrappers + auth DTOs; Application = AuthService,
+  auth abstractions, exceptions; Infrastructure = EF (RaahDbContext, configs, timestamp interceptor, repositories, unit of work),
+  PBKDF2 hasher, JWT service, AI client; Api = AuthController, JWT bearer + rate limiter, exception handler, health, SPA hosting.
+- AI service: FastAPI skeleton (service key, JSON logs, body limit, `/health`, `/v1/info`). Pinned: google-adk 2.15.0, google-genai 2.34.0,
+  pymupdf 1.28.2, beautifulsoup4 4.15.0, httpx 0.28.1. No agents yet.
+- User-secrets (Raah.Api): `AiService:ApiKey`, `Jwt:SigningKey`. `ai-service/.env` holds the same service key.
+
+## Database
+- `RaahAi` (dev): migration `20261123134312_InitialSchema` applied (22 tables incl. history). No user data.
+- `RaahAi_Dev`: legacy Phase-1 schema, untouched pending user approval to drop.
+- `RaahAi_Test`: reset per integration-test run (name-guarded).
+
+## Findings
+- HEC reachable; robots.txt 404; homepage → `/english/Pages/default.aspx` (SharePoint).
+- `gbeef.org.pk` NXDOMAIN (local + 8.8.8.8) — official GBEEF domain unknown.
+- DOEC GB `www.doecgb.gov.pk` (user-supplied): robots allows all; criteria/seats/courses pages per nomination category; no scholarship
+  forms open at 2026-11-23. Allowlist = HEC + DOEC GB (D-015).
+- 2026-11-24: 20 universities added (D-021), crawled only when the student targets them. COMSATS readable via the Lahore campus
+  site and ww2 scholarships office (main site 403s bots). COMSATS Lahore Spring 2027: BS CS listed, last date 4 Jan 2027.
+- 2026-11-24: migration `20261124083420_ProfileTargetInstitution` applied to `RaahAi` (verified: column present, 1 profile kept).
+  Runs now stop for a missing degree or a level/result mismatch (D-022).
+- 2026-11-24: relevance filter (D-023) before extraction and before eligibility. Type/level word mapping + cache reuse rule (D-024).
+- 2026-11-24 live evaluation (COMSATS BS CS, Intermediate 70.45%, GB). Run 1: 0 results (6/6 extractions HTTP 429). Run 2: daily
+  quota (20/day on gemini-2.5-flash) hit, extraction timeout. Run 3 (gemini-3.5-flash, paced): 5 results — COMSATS Lahore
+  Admissions Spring 2027 (closes 2027-01-04), NEST, Abdullah Foundation (COMSATS), DOEC BS General Seats, Kuwait (closed);
+  Commonwealth Master's/PhD and DOEC MBBS/DVM/engineering filtered out. Fixes: D-025 (quota), D-026 (university), D-027 (UI).
+- 2026-11-24: sources by field (D-028): 42 sources (39 universities, UHS admission body, HEC, DOEC GB); with no named
+  university the top 4 for the student's field are read.
+- Tests 2026-11-24: Python 424; .NET 150 (Domain 13, Application 20, Client 49, API integration 68).
+- 2026-11-26: Google Cloud project `starry-diode-414116` on the Buildathon billing account; APIs enabled; $2 budget alert
+  (docs/CLOUD_USAGE.md). Gate 3a: Gemini moved to Vertex AI + ADC, no API key (D-032); location `global`; old key removed from
+  `.env`; the user is revoking it. Gate 3b: one connectivity call succeeded (7 in / 1 out / 98 thinking tokens, ~$0.0009).
+  Gate 3c-prep: cost controls (D-039) — per-operation thinking levels, usage ledger incl. OCR/search/thinking, $0.75 run cap,
+  truncation handling; retries moved from the SDK into `attempt_call`. Python tests 503 passed. Duplicate decisions D-021..D-026
+  (2026-11-23 set) renumbered D-033..D-038. Next: confirm the output price, then Gate 3c-a (A/B MEDIUM vs LOW) on approval.
+- Open: Phase 12 deployment (Cloud Run, service account with roles/aiplatform.user). Evaluation accounts `eval-*@example.com` / `ui-*@example.com` exist in `RaahAi` (dev data, safe to delete on request).
+
+## Known issues
+- Starlette TestClient deprecation warning (httpx) in pytest — harmless.
+- Eligible can rest on few extracted conditions (D-026 note); Kuwait language-course scholarship (closed) passes the relevance
+  filter because it names no field or study level.
+- Fixed 2026-11-24: pytest read the real `ai-service/.env`; `tests/conftest.py` now ignores it (4 tests failed once LLM_MODEL was set).
+
+## Running in Visual Studio
+- Single startup project: **Raah.Api** (it serves the API and the Blazor client on the same origin). Since 2026-11-24 the client
+  may also run on its own at http://localhost:5000 (D-012 amendment: `ApiBaseUrl` + `Cors:AllowedOrigins`).
+- Profiles: `https` opens Swagger; `https (open app)` opens the app at https://localhost:7273. Start the AI service separately.
+## Run commands
+```
+dotnet build Raah.slnx ; dotnet test Raah.slnx
+dotnet run --project src/Raah.Api --launch-profile http      # http://localhost:5118, Swagger UI at /swagger (Development)
+cd ai-service ; .\.venv\Scripts\python -m uvicorn app.main:create_app --factory --port 8000
+cd ai-service ; .\.venv\Scripts\python -m pytest
+```

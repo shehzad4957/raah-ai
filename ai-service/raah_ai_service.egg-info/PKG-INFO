@@ -1,0 +1,16 @@
+Metadata-Version: 2.4
+Name: raah-ai-service
+Version: 0.1.0
+Summary: Raah AI internal AI service: document processing, extraction, retrieval and agent orchestration.
+Requires-Python: <3.14,>=3.12
+Requires-Dist: fastapi<1.0,>=0.115
+Requires-Dist: uvicorn[standard]<1.0,>=0.32
+Requires-Dist: pydantic<3.0,>=2.9
+Requires-Dist: pydantic-settings<3.0,>=2.6
+Requires-Dist: google-adk==2.15.0
+Requires-Dist: pymupdf==1.28.2
+Requires-Dist: beautifulsoup4==4.15.0
+Requires-Dist: httpx<1.0,>=0.28
+Provides-Extra: dev
+Requires-Dist: pytest<10.0,>=8.3; extra == "dev"
+Requires-Dist: httpx<1.0,>=0.27; extra == "dev"

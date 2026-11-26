@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Raah.Api/Raah.Api.csproj" />
+    <Project Path="src/Raah.Application/Raah.Application.csproj" />
+    <Project Path="src/Raah.Client/Raah.Client.csproj" />
+    <Project Path="src/Raah.Contracts/Raah.Contracts.csproj" />
+    <Project Path="src/Raah.Domain/Raah.Domain.csproj" />
+    <Project Path="src/Raah.Infrastructure/Raah.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Raah.Api.IntegrationTests/Raah.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Raah.Application.Tests/Raah.Application.Tests.csproj" />
+    <Project Path="tests/Raah.Client.Tests/Raah.Client.Tests.csproj" />
+    <Project Path="tests/Raah.Domain.Tests/Raah.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

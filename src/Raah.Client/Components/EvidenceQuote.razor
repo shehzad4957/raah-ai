@@ -1,0 +1,18 @@
+@* The verbatim passage from the official source that supports a statement, with a link to the page. *@
+@if (Evidence is not null)
+{
+    <blockquote class="evidence">
+        <p>“@Evidence.Passage”</p>
+        <footer>
+            <a href="@Evidence.SourceUrl" target="_blank" rel="noopener noreferrer">Official source</a>
+            @if (!string.IsNullOrWhiteSpace(Evidence.Locator))
+            {
+                <span> · @Evidence.Locator</span>
+            }
+        </footer>
+    </blockquote>
+}
+
+@code {
+    [Parameter] public EvidenceVm? Evidence { get; set; }
+}

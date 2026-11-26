@@ -1,0 +1,32 @@
+{
+  "profiles": [
+    {"id": "p1-demo", "description": "Brief's demo student: Ghanche, GB domicile, FSc 814/1100 (74%), BS CS, PKR 50,000/month, no DOB",
+     "profile": {"region": "Gilgit-Baltistan", "district": "Ghanche", "domicile": "Ghanche", "nationality": "Pakistani", "educationLevel": "Intermediate",
+                 "desiredDegree": "BS Computer Science", "householdMonthlyIncomePkr": 50000,
+                 "academicRecords": [{"level": "Intermediate", "obtainedMarks": 814, "totalMarks": 1100}]}},
+    {"id": "p2-no-domicile", "description": "As p1 but domicile not provided",
+     "profile": {"region": "Gilgit-Baltistan", "district": "Ghanche", "nationality": "Pakistani", "educationLevel": "Intermediate",
+                 "desiredDegree": "BS Computer Science", "householdMonthlyIncomePkr": 50000,
+                 "academicRecords": [{"level": "Intermediate", "obtainedMarks": 814, "totalMarks": 1100}]}},
+    {"id": "p3-punjab", "description": "Lahore domicile, 900/1100 (81.82%), BS Software Engineering, PKR 80,000, born 2003-06-01",
+     "profile": {"region": "Punjab", "district": "Lahore", "domicile": "Lahore", "nationality": "Pakistani", "educationLevel": "Intermediate",
+                 "desiredDegree": "BS Software Engineering", "householdMonthlyIncomePkr": 80000, "dateOfBirth": "2003-06-01",
+                 "academicRecords": [{"level": "Intermediate", "obtainedMarks": 900, "totalMarks": 1100}]}},
+    {"id": "p4-low-marks", "description": "Skardu domicile, 600/1100 (54.55%), BS CS, PKR 30,000, no DOB",
+     "profile": {"region": "Gilgit-Baltistan", "district": "Skardu", "domicile": "Skardu", "educationLevel": "Intermediate",
+                 "desiredDegree": "BS Computer Science", "householdMonthlyIncomePkr": 30000,
+                 "academicRecords": [{"level": "Intermediate", "obtainedMarks": 600, "totalMarks": 1100}]}},
+    {"id": "p5-matric-only", "description": "Gilgit domicile, only a Matric result (900/1100), BS CS, no income, no DOB",
+     "profile": {"region": "Gilgit-Baltistan", "district": "Gilgit", "domicile": "Gilgit", "educationLevel": "Matric",
+                 "desiredDegree": "BS Computer Science",
+                 "academicRecords": [{"level": "Matric", "obtainedMarks": 900, "totalMarks": 1100}]}},
+    {"id": "p6-hunza-ee", "description": "Hunza domicile, 770/1100 (70%), BS Electrical Engineering, PKR 40,000, born 2007-01-01",
+     "profile": {"region": "Gilgit-Baltistan", "district": "Hunza", "domicile": "Hunza", "educationLevel": "Intermediate",
+                 "desiredDegree": "BS Electrical Engineering", "householdMonthlyIncomePkr": 40000, "dateOfBirth": "2007-01-01",
+                 "academicRecords": [{"level": "Intermediate", "obtainedMarks": 770, "totalMarks": 1100}]}},
+    {"id": "p7-skardu-se", "description": "Skardu domicile, 880/1100 (80%), BS Software Engineering, PKR 30,000, born 2006-03-15",
+     "profile": {"region": "Gilgit-Baltistan", "district": "Skardu", "domicile": "Skardu", "educationLevel": "Intermediate",
+                 "desiredDegree": "BS Software Engineering", "householdMonthlyIncomePkr": 30000, "dateOfBirth": "2006-03-15",
+                 "academicRecords": [{"level": "Intermediate", "obtainedMarks": 880, "totalMarks": 1100}]}}
+  ]
+}

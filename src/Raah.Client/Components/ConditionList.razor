@@ -1,0 +1,35 @@
+@if (Items is { Count: > 0 })
+{
+    <section class="conditions">
+        <h4 class="conditions-title @Display.ToneClass(Tone)">@Title (@Items.Count)</h4>
+        <ul>
+            @foreach (var item in Items)
+            {
+                <li class="condition">
+                    <div class="condition-head">
+                        <span class="condition-desc">@item.Description</span>
+                        @if (!item.IsMandatory)
+                        {
+                            <span class="tag">Optional</span>
+                        }
+                    </div>
+                    <p class="condition-explain">@item.Explanation</p>
+                    @if (item.ActualValue is not null || item.ExpectedValue is not null)
+                    {
+                        <dl class="condition-values">
+                            @if (item.ActualValue is not null) { <dt>You</dt><dd>@item.ActualValue</dd> }
+                            @if (item.ExpectedValue is not null) { <dt>Required</dt><dd>@item.ExpectedValue</dd> }
+                        </dl>
+                    }
+                    <EvidenceQuote Evidence="@item.Evidence" />
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter] public List<ConditionVm>? Items { get; set; }
+    [Parameter] public Display.Tone Tone { get; set; } = Display.Tone.Neutral;
+}

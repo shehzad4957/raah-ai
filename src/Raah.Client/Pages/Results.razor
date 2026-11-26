@@ -1,0 +1,178 @@
+@page "/runs/{RunId:guid}/results"
+@inject IRunsApi Runs
+
+<PageTitle>Your opportunities — RAAH</PageTitle>
+
+<RequireAuth>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="runs">My searches</a><span aria-hidden="true">/</span><a href="@($"runs/{RunId}")">Search</a><span aria-hidden="true">/</span><span aria-current="page">Results</span>
+    </nav>
+
+    @if (_loading)
+    {
+        <LoadingIndicator Text="Loading results…" />
+    }
+    else if (_error is not null)
+    {
+        <Alert Message="@_error" />
+        <a class="btn btn-secondary" href="start">Start a new search</a>
+    }
+    else if (_report is null)
+    {
+        <Alert Tone="Display.Tone.Caution" Message="This search has not finished yet." />
+        <a class="btn btn-secondary" href="@($"runs/{RunId}")">Watch progress</a>
+    }
+    else
+    {
+        <header class="page-head">
+            <h1>Your opportunities</h1>
+            <p class="lead">
+                @Summary()
+                <a href="@($"runs/{RunId}")">See how the agents reached this</a>.
+            </p>
+        </header>
+
+        @if (_results.Count > 0)
+        {
+            <ul class="summary-strip" aria-label="Results by what to do next">
+                @foreach (var group in Groups)
+                {
+                    var (title, _) = Display.GroupText(group);
+                    <li class="summary-item summary-@group.ToString().ToLowerInvariant()">
+                        <span class="summary-count">@_grouped[group].Count</span>
+                        <span class="summary-label">@title</span>
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (_report.MissingProfileFields is { Count: > 0 } missing)
+        {
+            <Alert Title="Add these details to check more requirements" Tone="Display.Tone.Caution">
+                <p>@string.Join(", ", missing.Select(Display.ProfileField)).</p>
+                <a href="start">Update my details</a>
+            </Alert>
+        }
+
+        @if (_results.Count == 0)
+        {
+            <div class="empty">
+                <h2>No opportunities could be confirmed in this search</h2>
+                <p>RAAH only shows opportunities it could read and check on official sources. See the notes below, and try again later.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var group in Groups.Where(g => _grouped[g].Count > 0))
+            {
+                var (title, description) = Display.GroupText(group);
+                @if (group == Display.ResultGroup.NotNow)
+                {
+                    <details class="result-group result-group-collapsed">
+                        <summary><h2>@title <span class="group-count">@_grouped[group].Count</span></h2></summary>
+                        <p class="muted">@description</p>
+                        @foreach (var result in _grouped[group])
+                        {
+                            <OpportunityCard Result="result" Today="Today" />
+                        }
+                    </details>
+                }
+                else
+                {
+                    <section class="result-group">
+                        <h2>@title <span class="group-count">@_grouped[group].Count</span></h2>
+                        <p class="muted">@description</p>
+                        @foreach (var result in _grouped[group])
+                        {
+                            <OpportunityCard Result="result" Today="Today" Expanded="group == Display.ResultGroup.WorthApplying" />
+                        }
+                    </section>
+                }
+            }
+        }
+
+        @if (_relevanceNotes.Count > 0)
+        {
+            <details class="notes panel">
+                <summary>Left out as not relevant to your goal</summary>
+                <ul class="plain">
+                    @foreach (var note in _relevanceNotes)
+                    {
+                        <li>@note</li>
+                    }
+                </ul>
+            </details>
+        }
+
+        @if (_limitations.Count > 0)
+        {
+            <details class="notes panel">
+                <summary>Limitations of this search <span class="panel-count">@_limitations.Count</span></summary>
+                <ul class="plain">
+                    @foreach (var note in _limitations)
+                    {
+                        <li>@note</li>
+                    }
+                </ul>
+            </details>
+        }
+    }
+</RequireAuth>
+
+@code {
+    [Parameter] public Guid RunId { get; set; }
+
+    /// <summary>Reference date for deadlines; overridable in tests.</summary>
+    [Parameter] public DateOnly Today { get; set; } = DateOnly.FromDateTime(DateTime.Now);
+
+    private static readonly Display.ResultGroup[] Groups =
+        [Display.ResultGroup.WorthApplying, Display.ResultGroup.CheckFirst, Display.ResultGroup.NotNow];
+
+    private bool _loading = true;
+    private string? _error;
+    private ReportVm? _report;
+    private List<ResultVm> _results = [];
+    private Dictionary<Display.ResultGroup, List<ResultVm>> _grouped = [];
+    private List<string> _relevanceNotes = [];
+    private List<string> _limitations = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var run = await Runs.GetAsync(RunId, afterSequence: int.MaxValue);
+        _loading = false;
+        if (!run.Success || run.Data is null)
+        {
+            _error = run.Status == System.Net.HttpStatusCode.NotFound ? "This search was not found." : run.Message;
+            return;
+        }
+
+        if (run.Data.State == "Failed")
+        {
+            _error = run.Data.Error ?? "The search could not be completed.";
+            return;
+        }
+
+        _report = ReportVm.From(run.Data.Report);
+        _results = (_report?.Results ?? [])
+            .OrderBy(r => Display.ClassificationOrder(r.Evaluation.Classification))
+            .ThenBy(r => r.Record.Name)
+            .ToList();
+        _grouped = Groups.ToDictionary(g => g, g => _results
+            .Where(r => Display.Group(r.Evaluation.Classification, r.Record.Cycle.ClosesOn, Today) == g).ToList());
+        var notes = _report?.Notes ?? [];
+        _relevanceNotes = notes.Where(Display.IsRelevanceNote).ToList();
+        _limitations = notes.Where(n => !Display.IsRelevanceNote(n)).ToList();
+    }
+
+    private string Summary()
+    {
+        if (_results.Count == 0)
+        {
+            return "The agents finished, but no opportunity could be confirmed.";
+        }
+
+        var counts = _results.GroupBy(r => Display.Classification(r.Evaluation.Classification).Label)
+            .Select(g => $"{g.Count()} {g.Key.ToLowerInvariant()}");
+        return $"{_results.Count} opportunit{(_results.Count == 1 ? "y" : "ies")} checked against official sources: {string.Join(", ", counts)}.";
+    }
+}
