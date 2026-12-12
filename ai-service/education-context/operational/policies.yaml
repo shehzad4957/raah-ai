@@ -1,0 +1,33 @@
+# How the system operates safely. Numbers here are read by the AI service at start-up; the rules under neverInferred are
+# enforced in code (listed per rule) and documented here so reviewers can see them in one place.
+schemaVersion: 1
+kind: operational-policies
+reviewStatus: reviewed
+reviewedOn: 2026-11-24
+provenance: Values moved unchanged from app/workflow/runner.py (WorkflowLimits) and app/agents/verification.py (DEFAULT_FRESHNESS).
+# A source page read and verified within this many days may be reused instead of read again (D-030, D-037).
+# The .NET backend has its own copy (RunProcessor.CacheWindow); unifying the two is Gate 2b.
+freshnessDays: 7
+# Most documents sent to extraction in one run (D-031).
+maxDocumentsPerRun: 8
+neverInferred:
+  - id: eligibility-decision
+    rule: Eligibility is decided only by the deterministic engine; the language model never classifies a student.
+    decision: D-006
+    enforcedBy: [app/eligibility/engine.py]
+  - id: verification-status
+    rule: Verification status is set only by deterministic checks; the language model never certifies an opportunity.
+    decision: D-007
+    enforcedBy: [app/verification/checks.py]
+  - id: domicile
+    rule: Domicile is never inferred from home region; CGPA is never converted to a percentage.
+    decision: D-034
+    enforcedBy: [app/eligibility/engine.py]
+  - id: dates
+    rule: Dates come only from the source text; an unstated or unparseable date stays unknown.
+    decision: D-019
+    enforcedBy: [app/agents/extraction.py]
+  - id: opportunity-type
+    rule: An opportunity type the source does not state stays unknown (null).
+    decision: D-020
+    enforcedBy: [app/schemas/enum_text.py, app/agents/extraction.py]

@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Literal
 from urllib.parse import unquote, urlsplit
 
+from app.context import get_context
 from app.schemas.discovery import DiscoveredSource
 from app.schemas.enums import ConditionOperator, ConditionType, EducationLevel
 from app.schemas.opportunity import LevelSetValue, OpportunityRecord, TextSetValue, iter_conditions
@@ -26,24 +27,13 @@ from app.sources.registry import SourceRegistry
 
 Stage = Literal["undergraduate", "postgraduate"]
 
-# Phrases are matched as whole-word sequences on lower-cased, punctuation-free text ("Pharm-D" -> "pharm d").
-# Deliberately no bare two-letter tokens like "it", "be" or "ai": they occur as ordinary words.
-FIELD_PHRASES: dict[str, tuple[str, ...]] = {
-    "Computing": ("computer science", "computing", "software engineering", "information technology", "artificial intelligence",
-                  "data science", "cyber security", "cybersecurity", "computer engineering", "bscs", "bsse", "bsit",
-                  "bs cs", "bs se", "bs it", "bs ai", "computer sciences"),
-    "Engineering": ("engineering", "bsc engineering", "b sc engineering"),
-    "Medical and health": ("mbbs", "bds", "medical", "medicine", "dental", "pharm d", "pharmd", "pharmacy", "dpt",
-                           "physiotherapy", "physical therapy", "nursing", "bsn", "dvm", "veterinary", "allied health"),
-    "Agriculture": ("agriculture", "agricultural"),
-    "Business": ("business administration", "bba", "mba", "commerce", "accounting", "management sciences"),
-    "Law": ("llb", "law"),
-}
-POSTGRADUATE_PHRASES = ("master", "masters", "master s", "ms", "msc", "mphil", "m phil", "phd", "ph d", "doctoral",
-                        "doctorate", "postgraduate", "post graduate", "graduate")
-UNDERGRADUATE_PHRASES = ("undergraduate", "under graduate", "bachelor", "bachelors", "bachelor s", "bs", "bsc", "ba", "bba",
-                         "mbbs", "bds", "intermediate", "hssc", "fsc", "matric", "first year")
-_POSTGRAD_LEVELS = {EducationLevel.BACHELORS, EducationLevel.MASTERS, EducationLevel.MPHIL, EducationLevel.PHD}
+# Field and stage vocabulary is reviewed context (education-context/terminology/fields.yaml, study-stages.yaml, D-043).
+# Phrases are whole-word sequences on lower-cased, punctuation-free text ("Pharm-D" -> "pharm d").
+_CONTEXT = get_context()
+FIELD_PHRASES: dict[str, tuple[str, ...]] = _CONTEXT.field_phrases
+POSTGRADUATE_PHRASES: tuple[str, ...] = _CONTEXT.postgraduate_phrases
+UNDERGRADUATE_PHRASES: tuple[str, ...] = _CONTEXT.undergraduate_phrases
+_POSTGRAD_LEVELS: frozenset[EducationLevel] = _CONTEXT.postgraduate_after_levels
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 
 

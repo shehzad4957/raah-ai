@@ -3,7 +3,10 @@
 ## Current state (2026-12-12)
 - **Next-generation programme started** (D-040): Gate 1 audit done — `docs/ARCHITECTURE_AUDIT.md` (findings F-1..F-12),
   `docs/IMPLEMENTATION_ROADMAP.md` (gates 2a..7), decisions D-040..D-043. Baseline 2026-12-12: Python 518 passed, .NET 150 passed.
-  Next: Gate 2a Education Context Layer (proposed, awaiting approval). D-042 (lease worker) and D-043 are Proposed.
+- 2026-12-12 Gate 2a done (approved): Education Context Layer `ai-service/education-context/` + `app/context/` (D-043 Accepted);
+  enum_text, geography, relevance filter, WorkflowLimits, DEFAULT_FRESHNESS read from it. pytest 537 passed; eligibility eval
+  63 cases 0 false-eligible. GB districts file is `draft`. Docker not installed locally (image build not tested).
+  Next: Gate 2b lifecycle + shared freshness (awaiting approval). D-042 (lease worker) still Proposed.
 
 ## Earlier state (2026-11-23)
 - Plan: Agentic Navigator brief (docs/ROADMAP.md). Stack unchanged; SQL Server kept (D-002).

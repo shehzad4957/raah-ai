@@ -1,0 +1,13 @@
+# A district listed here satisfies a "Gilgit-Baltistan" domicile or region requirement. An unlisted district is never
+# assumed to belong anywhere: it fails to match (at worst "Missing", never a false "Eligible").
+schemaVersion: 1
+kind: region
+reviewStatus: draft
+provenance: Moved unchanged from app/eligibility/geography.py (_DISTRICT_REGION, _ALIASES), Phase 7.
+notes: >-
+  The district list has not yet been checked against the Government of Gilgit-Baltistan's official list of districts.
+  Set reviewStatus to reviewed (with reviewedOn and the official URL in provenance) only after that check.
+name: Gilgit-Baltistan
+aliases: [GB, G B, Northern Areas]
+districts: [Gilgit, Hunza, Nagar, Ghizer, Gupis-Yasin, Skardu, Shigar, Kharmang, Roundu,
+            Ghanche, Astore, Diamer, Darel, Tangir]

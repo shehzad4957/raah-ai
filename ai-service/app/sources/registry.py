@@ -18,7 +18,8 @@ _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 # scholarship_body: always read. admission_body: central admissions for a field (e.g. UHS for Punjab MBBS), read for every
 # student in that field. university: read when the student names it, or when it is featured for the student's field.
 SourceKind = Literal["scholarship_body", "admission_body", "university"]
-# Field families; names match app.relevance.filter.FIELD_PHRASES, plus "General" for comprehensive universities.
+# Field families; names must match education-context/terminology/fields.yaml (checked when the context loads), plus
+# "General" for comprehensive universities.
 FieldName = Literal["Computing", "Engineering", "Medical and health", "Agriculture", "Business", "Law", "General"]
 MAX_FIELD_UNIVERSITIES = 4
 

@@ -14,6 +14,7 @@ from typing import TypeVar
 from urllib.parse import urlsplit
 
 from app.agents import profile_parser
+from app.context import get_context
 from app.agents.discovery import DiscoveryAgent, _fair_top
 from app.agents.eligibility import EligibilityAgent
 from app.agents.extraction import ExtractionAgent, ExtractionLimits
@@ -43,8 +44,9 @@ INDEX_PATH_HINTS = ("sitedownloads", "newsandnotices", "seeall", "/pages/default
 @dataclass(frozen=True)
 class WorkflowLimits:
     agent_timeout_seconds: float = 240.0
-    freshness: timedelta = timedelta(days=7)
-    max_documents: int = 8  # 2026-11-24: 6 could not give one page to each of 7 field sources (HEC, DOEC, 4 universities, UHS)
+    # Defaults come from education-context/operational/policies.yaml (D-043); tests may still pass their own values.
+    freshness: timedelta = field(default_factory=lambda: get_context().freshness)
+    max_documents: int = field(default_factory=lambda: get_context().max_documents_per_run)
 
 
 @dataclass

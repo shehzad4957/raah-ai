@@ -7,6 +7,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from urllib.parse import urlsplit
 
+from app.context import get_context
 from app.schemas.enums import AgentName, DataOrigin, VerificationStatus, WorkflowState
 from app.schemas.enums import VerificationCheckName as Check
 from app.schemas.extraction import ExtractionResult, SourceText
@@ -18,7 +19,7 @@ from app.tools.text import url_hash
 from app.verification import checks as vc
 from app.workflow.events import StepRecorder
 
-DEFAULT_FRESHNESS = timedelta(days=7)
+DEFAULT_FRESHNESS: timedelta = get_context().freshness  # education-context/operational/policies.yaml
 _SLUG_PART = re.compile(r"[^a-z0-9]+")
 
 

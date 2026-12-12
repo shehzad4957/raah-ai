@@ -17,6 +17,8 @@ RUN python -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml
 
 COPY app ./app
 COPY prompts ./prompts
+# Education Context Layer (D-043): reviewed terminology, geography and policies, validated at start-up.
+COPY education-context ./education-context
 
 RUN useradd --create-home --uid 10001 raah && chown -R raah /srv
 USER raah

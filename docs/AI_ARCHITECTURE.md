@@ -39,6 +39,8 @@ schemas/       profile.py, opportunity.py, evidence.py, verification.py, eligibi
 sources/       official_sources.json (allowlist + entry pages)
 api/           health.py ✅, runs.py
 config/ ✅  core/ ✅ (service key, JSON logging, request size limit)
+context/       loader.py, models.py, validate.py — Education Context Layer (D-043, docs/CONTEXT_ARCHITECTURE.md)
+../education-context/   reviewed YAML: terminology/, regional-policies/, operational/
 prompts/       versioned prompt files
 evaluation/    datasets/ (manually verified records + profiles), run.py
 ```

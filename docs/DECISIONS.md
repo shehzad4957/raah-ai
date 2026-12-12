@@ -299,6 +299,11 @@
 - Alternatives: Cloud Tasks (new service, IAM, an HTTP handler, cost; adds a dependency for a few runs a day), Pub/Sub (same plus
   ordering concerns). SQL Server already holds run state, so the lease adds no infrastructure.
 
-## D-043 Education Context Layer lives in the AI service as validated YAML — Proposed (2026-12-12, awaiting approval)
+## D-043 Education Context Layer lives in the AI service as validated YAML — Accepted (user, 2026-12-12; implemented Gate 2a)
 - See `docs/IMPLEMENTATION_ROADMAP.md` → Gate 2a design. Reviewed, version-controlled meaning (terminology, fields, geography,
   operational policies) moves out of code; runtime opportunity data stays in SQL Server. No invented content.
+- Implemented: `ai-service/education-context/` (7 files), `app/context/` (models, loader, validator CLI). Snapshot tests prove the
+  moved values equal the old constants; eligibility evaluation unchanged (63 cases, 0 false-eligible). PyYAML pinned directly
+  (`>=6.0.2,<7.0`, already present via google-adk). GB district list stays `draft` until checked against the official list.
+- Location: inside `ai-service/` (not the repository root) because the AI service owns these rules and its image is built from
+  `ai-service/`.

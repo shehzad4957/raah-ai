@@ -2,29 +2,17 @@
 
 Only used to recognise that a district lies within a region. An unknown district is never assumed to belong anywhere:
 it simply fails to match (the safe direction — at worst "Missing", never a false "Eligible").
-The GB district list should be re-checked against the Government of Gilgit-Baltistan's official list before release.
+The GB district list is marked draft in education-context/regional-policies/gilgit-baltistan.yaml until it has been
+checked against the Government of Gilgit-Baltistan's official list.
 """
 
+from app.context import get_context
 from app.verification.evidence import word_string
 
-GILGIT_BALTISTAN = "gilgit baltistan"
-
-_DISTRICT_REGION: dict[str, str] = {
-    district: GILGIT_BALTISTAN
-    for district in (
-        "gilgit", "hunza", "nagar", "ghizer", "gupis yasin", "skardu", "shigar", "kharmang", "roundu",
-        "ghanche", "astore", "diamer", "darel", "tangir",
-    )
-}
-
-_ALIASES: dict[str, str] = {
-    "gb": GILGIT_BALTISTAN,
-    "g b": GILGIT_BALTISTAN,
-    "gilgit baltistan": GILGIT_BALTISTAN,
-    "northern areas": GILGIT_BALTISTAN,
-    "pakistani": "pakistan",
-    "pk": "pakistan",
-}
+# Regions, districts and place aliases are reviewed context (education-context/regional-policies/ and
+# terminology/place-aliases.yaml, D-043). Keys and values are normalized words ("gupis yasin").
+_DISTRICT_REGION: dict[str, str] = get_context().district_region
+_ALIASES: dict[str, str] = get_context().place_aliases
 
 
 def normalize_place(value: str) -> str:

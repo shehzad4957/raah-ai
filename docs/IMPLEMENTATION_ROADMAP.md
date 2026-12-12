@@ -12,7 +12,7 @@ public contracts, cloud resources or spend credit, and are never started without
 | Gate | Scope | Findings | Needs | Status |
 |---|---|---|---|---|
 | 1 | Audit, roadmap, decisions, baseline tests | all | — | ✅ Done 2026-12-12 (Python 518 / .NET 150 passed) |
-| 2a | **Education Context Layer v1** (Python, no schema change): versioned YAML under `ai-service/education-context/` (terminology, fields, study stages, GB geography, operational policies) with Pydantic schemas, a validator CLI and tests; existing modules read from it; behaviour unchanged (all current tests still pass) | F-3, F-4 (policy source) | Approval (architecture) | Proposed |
+| 2a | **Education Context Layer v1** (Python, no schema change): versioned YAML under `ai-service/education-context/` (terminology, fields, study stages, GB geography, operational policies) with Pydantic schemas, a validator CLI and tests; existing modules read from it; behaviour unchanged (all current tests still pass) | F-3, F-4 (policy source) | Approval (architecture) | ✅ Done 2026-12-12 (approved; Python 537 passed; `docs/CONTEXT_ARCHITECTURE.md`) |
 | 2b | Opportunity lifecycle (Upcoming / Open / Closed / Unknown) computed deterministically in one place; one freshness policy shared by both services; UI labels | F-4 | — | Planned |
 | 2c | **Provenance on change**: record source content changes and re-extracted requirement differences as conflicts/revisions instead of discarding them; per-fact verification time and prompt version | F-1, F-9 | **Approval (EF migration)** | Planned |
 | 2d | Knowledge reuse from the opportunity tables (recent verified cycles by source), replacing "latest run JSON only" | F-2 | Approval (behaviour change) | Planned |
@@ -27,7 +27,7 @@ public contracts, cloud resources or spend credit, and are never started without
 | 6 | Evaluation: context-layer regression set; Gate 3c-a live extraction A/B (pending since 2026-11-26) | §17 | **Approval (credit)** | Planned |
 | 7 | Production readiness: docs drift fixes (F-10), deployment/rollback runbook review | F-10 | Redeploy needs approval | Planned |
 
-## Gate 2a design (proposed — awaiting approval)
+## Gate 2a design (approved and implemented 2026-12-12)
 
 Problem (F-3): education meaning (what "FSc" is, which districts are in Gilgit-Baltistan, which words mean "Computing") is spread
 over four Python modules and maintained twice in places. Nobody can review or extend it without editing code, and there is no

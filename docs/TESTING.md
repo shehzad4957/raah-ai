@@ -85,5 +85,9 @@ dotnet test Raah.slnx
 cd ai-service; .\.venv\Scripts\python -m pytest
 ```
 
+2026-12-12 (Gate 2a): pytest 537 passed, 0 failed (+19 in `tests/test_context.py`: snapshot equality of the moved vocabulary
+and limits, validation failures, safe YAML loading, never-inferred rule references, Dockerfile copy). Eligibility evaluation
+(offline): 63 cases, 100 % agreement, 0 false-eligible. .NET unchanged (150 passed at the 2026-12-12 baseline).
+
 ## Known failing tests
 None.

@@ -1,0 +1,25 @@
+# Field-of-study families used by the relevance filter (D-023) and to pick university sources (D-028).
+# Phrases are matched as whole words on lower-case text without punctuation ("Pharm-D" -> "pharm d").
+# A single-word phrase needs at least 3 letters: words like "it", "be" or "ai" occur as ordinary English.
+# Family names must match the FieldName list in app/sources/registry.py (which adds "General").
+schemaVersion: 1
+kind: fields
+reviewStatus: reviewed
+reviewedOn: 2026-11-24
+provenance: Moved unchanged from app/relevance/filter.py (FIELD_PHRASES), decisions D-023 and D-028, approved by the user 2026-11-24.
+fields:
+  - name: Computing
+    phrases: [computer science, computing, software engineering, information technology, artificial intelligence,
+              data science, cyber security, cybersecurity, computer engineering, bscs, bsse, bsit,
+              bs cs, bs se, bs it, bs ai, computer sciences]
+  - name: Engineering
+    phrases: [engineering, bsc engineering, b sc engineering]
+  - name: Medical and health
+    phrases: [mbbs, bds, medical, medicine, dental, pharm d, pharmd, pharmacy, dpt,
+              physiotherapy, physical therapy, nursing, bsn, dvm, veterinary, allied health]
+  - name: Agriculture
+    phrases: [agriculture, agricultural]
+  - name: Business
+    phrases: [business administration, bba, mba, commerce, accounting, management sciences]
+  - name: Law
+    phrases: [llb, law]

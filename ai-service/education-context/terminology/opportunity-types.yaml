@@ -1,0 +1,12 @@
+# Words official pages use for a kind of opportunity. Canonical names are the OpportunityType values shared with .NET.
+schemaVersion: 1
+kind: opportunity-types
+reviewStatus: reviewed
+reviewedOn: 2026-11-24
+provenance: Moved unchanged from app/schemas/enum_text.py (_TYPE_SYNONYMS), decision D-024, approved by the user 2026-11-24.
+types:
+  - type: Admission
+    # Reserved/quota-seat nominations (e.g. DOEC GB) place students into degree programmes, so they are admissions.
+    synonyms: [Nomination, Reserved seat, Quota seat]
+  - type: Scholarship
+    synonyms: [Stipend]

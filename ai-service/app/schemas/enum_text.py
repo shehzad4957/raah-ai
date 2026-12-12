@@ -1,11 +1,12 @@
 """Tolerant mapping of model-written words to enum members ('scholarship', 'Nominations', 'FSc' ...).
 
 The model often answers in lower case, plural or local terms. Exact enum names, case and punctuation differences, plurals and a
-short list of documented synonyms are accepted; anything else returns None (left unknown, never guessed).
+short list of documented synonyms (education-context/terminology/) are accepted; anything else returns None (left unknown, never guessed).
 """
 
 import re
 
+from app.context import get_context
 from app.schemas.enums import EducationLevel, OpportunityType
 
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
@@ -15,23 +16,9 @@ def _key(text: str) -> str:
     return _NON_ALNUM.sub(" ", text.lower()).strip()
 
 
-# Reserved/quota-seat nominations (e.g. DOEC GB) place students into degree programmes, so they are admissions.
-_TYPE_SYNONYMS: dict[str, OpportunityType] = {
-    "nomination": OpportunityType.ADMISSION,
-    "reserved seat": OpportunityType.ADMISSION,
-    "quota seat": OpportunityType.ADMISSION,
-    "stipend": OpportunityType.SCHOLARSHIP,
-}
-
-_LEVEL_SYNONYMS: dict[str, EducationLevel] = {
-    "matriculation": EducationLevel.MATRIC, "ssc": EducationLevel.MATRIC, "o level": EducationLevel.MATRIC,
-    "hssc": EducationLevel.INTERMEDIATE, "fsc": EducationLevel.INTERMEDIATE, "f sc": EducationLevel.INTERMEDIATE,
-    "fa": EducationLevel.INTERMEDIATE, "ics": EducationLevel.INTERMEDIATE, "i com": EducationLevel.INTERMEDIATE,
-    "icom": EducationLevel.INTERMEDIATE, "a level": EducationLevel.INTERMEDIATE, "higher secondary": EducationLevel.INTERMEDIATE,
-    "bachelor": EducationLevel.BACHELORS, "bs": EducationLevel.BACHELORS, "bsc": EducationLevel.BACHELORS,
-    "master": EducationLevel.MASTERS, "ms": EducationLevel.MASTERS, "msc": EducationLevel.MASTERS,
-    "m phil": EducationLevel.MPHIL, "ph d": EducationLevel.PHD, "doctorate": EducationLevel.PHD,
-}
+# Synonyms are reviewed context (education-context/terminology/, D-043), not code. Keys are normalized like _key().
+_TYPE_SYNONYMS: dict[str, OpportunityType] = get_context().type_synonyms
+_LEVEL_SYNONYMS: dict[str, EducationLevel] = get_context().level_synonyms
 
 
 def _singular(key: str) -> str:

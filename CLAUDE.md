@@ -37,6 +37,8 @@ No LangChain/LangGraph/CrewAI, no Redis/Kubernetes, no vector DB unless a measur
   starting runs and relaying their events, data-origin labelling.
 - **Browser** talks only to the .NET API. Never to the AI service, Gemini or the database.
 - Eligibility rules exist in exactly one place: `ai-service/app/eligibility/`.
+- Education vocabulary, regional geography and operational limits live in `ai-service/education-context/` (D-043), never as
+  constants in code. Change them only with provenance, then run `python -m app.context.validate` and the tests.
 
 ## Agent rules
 

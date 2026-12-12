@@ -1,0 +1,24 @@
+# Words that name a Pakistani education level. Matching ignores case and punctuation ("F.Sc" = "f sc"), and a trailing
+# plural "s" is also tried. A word not listed here stays unknown: it is never guessed.
+# Canonical names are the EducationLevel values shared with .NET; they always match and are not repeated as synonyms.
+schemaVersion: 1
+kind: education-levels
+reviewStatus: reviewed
+reviewedOn: 2026-11-24
+provenance: Moved unchanged from app/schemas/enum_text.py (_LEVEL_SYNONYMS), decision D-024, approved by the user 2026-11-24.
+levels:
+  - level: Matric
+    synonyms: [Matriculation, SSC, O-Level]
+  - level: Intermediate
+    # HSSC = Higher Secondary School Certificate; FSc (pre-engineering / pre-medical), FA, ICS and I.Com are its streams.
+    synonyms: [HSSC, FSc, F.Sc, FA, ICS, I.Com, ICom, A-Level, Higher Secondary]
+  - level: Diploma
+    synonyms: []
+  - level: Bachelors
+    synonyms: [Bachelor, BS, BSc]
+  - level: Masters
+    synonyms: [Master, MS, MSc]
+  - level: MPhil
+    synonyms: [M.Phil]
+  - level: PhD
+    synonyms: [Ph.D, Doctorate]

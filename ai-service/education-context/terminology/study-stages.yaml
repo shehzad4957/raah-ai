@@ -1,0 +1,15 @@
+# Words that show which stage of study an opportunity is for (relevance filter, D-023). An Intermediate student targets
+# undergraduate study; a student who has passed a Bachelors or higher targets postgraduate study.
+# A phrase that is also an education-level word must sit in the matching stage (checked when the context loads).
+schemaVersion: 1
+kind: study-stages
+reviewStatus: reviewed
+reviewedOn: 2026-11-24
+provenance: Moved unchanged from app/relevance/filter.py (UNDERGRADUATE_PHRASES, POSTGRADUATE_PHRASES, _POSTGRAD_LEVELS), decision D-023.
+undergraduatePhrases: [undergraduate, under graduate, bachelor, bachelors, bachelor s, bs, bsc, ba, bba,
+                       mbbs, bds, intermediate, hssc, fsc, matric, first year]
+postgraduatePhrases: [master, masters, master s, ms, msc, mphil, m phil, phd, ph d, doctoral,
+                      doctorate, postgraduate, post graduate, graduate]
+# Passing one of these levels makes the student's next study postgraduate; requiring only these levels marks an
+# opportunity as postgraduate.
+completedLevelsMeaningPostgraduate: [Bachelors, Masters, MPhil, PhD]

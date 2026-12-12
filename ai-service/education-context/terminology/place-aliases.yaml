@@ -1,0 +1,12 @@
+# Other names for a place, used when matching domicile, region and nationality. Region names, their aliases and
+# districts are defined in regional-policies/.
+schemaVersion: 1
+kind: place-aliases
+reviewStatus: reviewed
+reviewedOn: 2026-11-23
+provenance: Moved unchanged from app/eligibility/geography.py (_ALIASES, non-region entries), Phase 7.
+aliases:
+  - alias: Pakistani
+    canonical: Pakistan
+  - alias: PK
+    canonical: Pakistan
