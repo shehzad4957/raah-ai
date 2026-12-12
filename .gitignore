@@ -16,12 +16,18 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+*.egg-info/
+.coverage
+coverage/
+htmlcov/
 
 # Environment / secrets
 .env
 .env.*
 !.env.example
 *.pfx
+*.p12
+*.pem
 *.key
 secrets.json
 *credentials*.json
@@ -45,6 +51,8 @@ qdrant_data/
 *.ldf
 *.db
 *.sqlite
+*.bacpac
+*.log
 
 # Node / tooling
 node_modules/
@@ -54,4 +62,5 @@ node_modules/
 .DS_Store
 Thumbs.db
 .idea/
+.vscode/
 .claude/settings.local.json
