@@ -16,7 +16,7 @@ public contracts, cloud resources or spend credit, and are never started without
 | 2b | Opportunity lifecycle (Upcoming / Open / Closed / Unknown) computed deterministically in one place; one freshness policy shared by both services; UI labels | F-4 | — | ✅ Done 2026-12-12 (D-044; Python 538, .NET 167 passed) |
 | 2c | **Provenance on change**: record source content changes and re-extracted requirement differences as conflicts/revisions instead of discarding them; per-fact verification time and prompt version | F-1, F-9 | **Approval (EF migration)** | ✅ Done 2026-12-12 (D-045; migration applied to `RaahAi`; Python 539, .NET 176) |
 | 2c-r | Review of revisions: API/screen for users with the `opportunities.review` permission to accept or reject a `CycleRevision`, and the controlled update an acceptance makes | F-1 | **Approval (public API, behaviour)** | Planned |
-| 2d | Knowledge reuse from the opportunity tables (recent verified cycles by source), replacing "latest run JSON only" | F-2 | Approval (behaviour change) | Planned |
+| 2d | Knowledge reuse from the opportunity tables (recent verified cycles by source), replacing "latest run JSON only" | F-2 | Approval (behaviour change) | ✅ Done 2026-12-12 (D-046; Python 539, .NET 179) |
 | 3a | Run cancellation (`Cancelled` state shared with Python, `POST runs/{id}/cancel`, owner-only) | F-6 | **Approval (public API + enum)** | Planned |
 | 3b | Runtime workflow documents (`docs/AGENT_WORKFLOWS.md`) for discovery, extraction, verification, eligibility, planning, freshness review, evaluation — generated from what the code does | §12 | — | Planned |
 | 3c | Context-aware extraction prompt (`extraction.v4` with glossary from the context layer) | §11 | **Approval (live A/B costs credit)** | Planned |

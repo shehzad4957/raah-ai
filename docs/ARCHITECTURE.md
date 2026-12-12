@@ -38,7 +38,7 @@ sequenceDiagram
     A->>A: authenticate, validate, require consent
     A->>D: AgentExecution(REQUEST_RECEIVED)
     A-->>C: 202 {runId}
-    W->>P: POST /v1/runs (stream) with profile + cached verified records
+    W->>P: POST /v1/runs (stream) with profile + newest recent reading of each cycle (D-046)
     loop event stream (NDJSON)
         P-->>W: StepEvent {state, agent, tool, summary, status, duration, sources}
         W->>D: AgentExecutionStep

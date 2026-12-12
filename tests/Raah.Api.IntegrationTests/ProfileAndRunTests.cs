@@ -424,6 +424,68 @@ public sealed class ProfileAndRunTests(RaahApiFactory factory)
         Assert.All(evidence, e => Assert.Equal(verified, e.VerifiedAt is not null));
     }
 
+    // ---- Gate 2d: reuse recent readings from every successful run, not only the latest (D-046) -------------------------
+
+    [Fact]
+    public async Task Cached_records_come_from_earlier_runs_with_the_newest_reading_per_cycle_and_no_student_data()
+    {
+        var (client, first) = await StoredCycleAsync(new Reading());
+        var second = $"Intake {Guid.NewGuid():N}"[..20];
+        await ReadAgainAsync(client, second, new Reading());   // a later run that reads a different intake
+        await ReadAgainAsync(client, first, Changed);          // the first intake read again, with new facts
+
+        var (runId, _) = await ReadAgainAsync(client, first, new Reading());
+
+        var cached = SentCachedRecords(runId);
+        var firstRecords = cached.Where(r => Label(r) == first).ToList();
+        Assert.Single(firstRecords);                           // once per cycle
+        Assert.Equal("2027-01-31", firstRecords[0].GetProperty("cycle").GetProperty("closesOn").GetString()); // newest reading
+        Assert.Contains(cached, r => Label(r) == second);       // before Gate 2d only the latest run's records were sent
+        Assert.True(cached.Count <= RunProcessor.MaxCachedRecords);
+        var json = string.Join("", cached.Select(r => r.GetRawText()));
+        Assert.DoesNotContain("profileUsed", json);
+        Assert.DoesNotContain("fullName", json);
+        Assert.DoesNotContain("@example.test", json);
+        Assert.DoesNotContain("Test Student", json);
+    }
+
+    [Fact]
+    public async Task Rejected_cycles_are_not_offered_for_reuse()
+    {
+        var (client, label) = await StoredCycleAsync(new Reading());
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<RaahDbContext>();
+            (await db.OpportunityCycles.SingleAsync(c => c.CycleLabel == label)).VerificationStatus = VerificationStatus.Rejected;
+            await db.SaveChangesAsync();
+        }
+
+        var runId = await StartAsync(client);
+        await PollUntilTerminalAsync(client, runId);
+
+        Assert.DoesNotContain(SentCachedRecords(runId), r => Label(r) == label);
+    }
+
+    [Fact]
+    public void Latest_reading_per_cycle_is_chosen_newest_first_and_capped()
+    {
+        var day = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+        var a = Guid.NewGuid();
+        var b = Guid.NewGuid();
+        var c = Guid.NewGuid();
+        RunProcessor.CycleReading Reading(Guid cycle, int dayOffset) => new(cycle, Guid.NewGuid(), day.AddDays(dayOffset), "slug", cycle.ToString());
+
+        var chosen = RunProcessor.LatestReadingPerCycle([Reading(a, 0), Reading(a, 3), Reading(b, 2), Reading(c, 1)], limit: 2);
+
+        Assert.Equal([(a, day.AddDays(3)), (b, day.AddDays(2))], chosen.Select(r => (r.CycleId, r.CompletedAt)));
+    }
+
+    private List<JsonElement> SentCachedRecords(Guid runId) =>
+        factory.AiService.Requests.Last(r => r.RootElement.GetProperty("runId").GetString() == runId.ToString())
+            .RootElement.GetProperty("cachedRecords").EnumerateArray().ToList();
+
+    private static string? Label(JsonElement record) => record.GetProperty("cycle").GetProperty("cycleLabel").GetString();
+
     // ---- helpers --------------------------------------------------------------------------------------------------
 
     private static async Task<Guid> StartAsync(HttpClient client)

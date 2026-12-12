@@ -91,23 +91,46 @@ internal sealed class RunProcessor(
         return request.ToJsonString();
     }
 
-    /// <summary>Records from the latest successful run within the lookback; the AI service applies the freshness policy per source.</summary>
+    /// <summary>The AI service accepts at most this many cached records per run (RunRequest.cachedRecords max_length).</summary>
+    internal const int MaxCachedRecords = 50;
+
+    internal sealed record CycleReading(Guid CycleId, Guid ExecutionId, DateTime CompletedAt, string Slug, string CycleLabel);
+
+    /// <summary>Recently read opportunities the AI service may reuse instead of paying to read their pages again (Gate 2d, D-046).
+    /// The opportunity tables choose WHICH cycles: every cycle evaluated in a successful run within the lookback, not rejected,
+    /// newest reading per cycle. The content is that run's own record, exactly as the AI service produced and verified it
+    /// (the tables keep a cycle's original facts while a revision is pending, so rebuilding from them could serve outdated
+    /// details). Only opportunity records are taken, never a profile. The AI service applies the freshness policy per source.</summary>
     private async Task<JsonArray> RecentVerifiedRecordsAsync(CancellationToken ct)
     {
         var since = Now - CachedRecordsLookback;
-        var latest = await db.AgentExecutions.AsNoTracking()
-            .Where(r => (r.State == WorkflowState.Completed || r.State == WorkflowState.NeedsHumanReview)
-                        && r.CompletedAt >= since && r.ResultJson != null)
-            .OrderByDescending(r => r.CompletedAt)
-            .Select(r => r.ResultJson)
-            .FirstOrDefaultAsync(ct);
+        var readings = await db.EligibilityEvaluations.AsNoTracking()
+            .Where(e => (e.Execution.State == WorkflowState.Completed || e.Execution.State == WorkflowState.NeedsHumanReview)
+                        && e.Execution.CompletedAt >= since && e.Execution.ResultJson != null
+                        && e.Cycle.VerificationStatus != VerificationStatus.Rejected)
+            .Select(e => new CycleReading(e.CycleId, e.ExecutionId, e.Execution.CompletedAt!.Value, e.Cycle.Opportunity.Slug, e.Cycle.CycleLabel))
+            .ToListAsync(ct);
+
+        var chosen = LatestReadingPerCycle(readings, MaxCachedRecords);
+        var executionIds = chosen.Select(r => r.ExecutionId).Distinct().ToList();
+        var reports = await db.AgentExecutions.AsNoTracking()
+            .Where(r => executionIds.Contains(r.Id))
+            .Select(r => new { r.Id, r.ResultJson })
+            .ToDictionaryAsync(r => r.Id, r => r.ResultJson, ct);
 
         var records = new JsonArray();
-        if (latest is not null && JsonNode.Parse(latest)?["results"] is JsonArray results)
+        foreach (var group in chosen.GroupBy(r => r.ExecutionId))
         {
-            foreach (var result in results)
+            var wanted = group.Select(r => (r.Slug, r.CycleLabel)).ToHashSet();
+            if (reports.GetValueOrDefault(group.Key) is not { } json || JsonNode.Parse(json)?["results"] is not JsonArray results)
             {
-                if (result?["record"] is { } record)
+                continue;
+            }
+
+            foreach (var record in results.Select(r => r?["record"]).OfType<JsonObject>())
+            {
+                var key = (record["slug"]?.GetValue<string>() ?? "", record["cycle"]?["cycleLabel"]?.GetValue<string>() ?? "");
+                if (wanted.Remove(key)) // once per cycle, even if a report lists it twice
                 {
                     records.Add(record.DeepClone());
                 }
@@ -116,6 +139,14 @@ internal sealed class RunProcessor(
 
         return records;
     }
+
+    /// <summary>Newest reading of each cycle, newest cycles first, at most <paramref name="limit"/>.</summary>
+    internal static List<CycleReading> LatestReadingPerCycle(IEnumerable<CycleReading> readings, int limit) =>
+        readings.GroupBy(r => r.CycleId)
+            .Select(g => g.OrderByDescending(r => r.CompletedAt).ThenByDescending(r => r.ExecutionId).First())
+            .OrderByDescending(r => r.CompletedAt).ThenBy(r => r.CycleId)
+            .Take(limit)
+            .ToList();
 
     private async Task SaveStepAsync(AgentExecution run, AiStepEvent step, CancellationToken ct)
     {

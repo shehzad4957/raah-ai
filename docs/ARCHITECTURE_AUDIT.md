@@ -77,6 +77,8 @@ Resolved 2026-12-12 by Gate 2c (D-045, `docs/EVIDENCE_PROVENANCE.md`); the revie
 yesterday exist two runs back; the opportunity tables are never queried. This wastes paid extraction calls and makes "knowledge"
 depend on run order. (Privacy checked: only opportunity records are taken, not `profileUsed`; no student data crosses users.)
 
+Resolved 2026-12-12 by Gate 2d (D-046).
+
 ### F-3 (M) Semantic context is hard-coded and scattered
 Education terminology lives in code in four places: `schemas/enum_text.py` (level/type synonyms), `eligibility/geography.py`
 (GB districts, aliases), `relevance/filter.py` (`FIELD_PHRASES`, stage phrases), and the prompt files. There is no single

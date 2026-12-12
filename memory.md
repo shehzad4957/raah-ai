@@ -12,7 +12,9 @@
 - 2026-12-12 Gate 2c done (approved, D-045): `CycleFacts` + `CycleRevisions` table, evidence `VerifiedAt`/`PromptVersion`,
   record `extractionPromptVersion`; migration `CycleRevisionsAndEvidenceProvenance` applied to `RaahAi` (verified, data unchanged).
   pytest 539, .NET 176. Doc: docs/EVIDENCE_PROVENANCE.md. Not built: revision review API/screen (roadmap 2c-r).
-  Next: Gate 2d knowledge reuse from tables (approval). D-042 (lease worker) still Proposed.
+- 2026-12-12 Gate 2d done (approved, D-046): cached records = newest reading per recent cycle (chosen via EligibilityEvaluations,
+  not Rejected, max 50), content from that run's record. .NET 179, pytest 539. Phase 2 (context and knowledge) complete.
+  Next: Phase 3 — 3a run cancellation (public API + enum, approval) / 3b workflow docs. D-042 (lease worker) still Proposed.
 
 ## Earlier state (2026-11-23)
 - Plan: Agentic Navigator brief (docs/ROADMAP.md). Stack unchanged; SQL Server kept (D-002).

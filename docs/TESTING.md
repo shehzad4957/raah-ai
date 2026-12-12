@@ -98,5 +98,9 @@ and cycle unchanged, same version counted once, rewording/order/case is not a ch
 prompt version and verification time for Verified vs NeedsReview, and `CycleFactsTests` comparison rules). Migration exercised on
 `RaahAi_Test` by the fixture and applied to `RaahAi`.
 
+2026-12-12 (Gate 2d): .NET 179 passed (Integration 80 = 77 + 3: records from earlier runs with the newest reading per
+cycle and no student data, rejected cycles not offered, selection rule newest-first with cap). pytest 539 passed. Slowest
+integration test 3 s.
+
 ## Known failing tests
 None.

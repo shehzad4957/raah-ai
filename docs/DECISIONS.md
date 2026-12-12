@@ -299,6 +299,20 @@
 - Alternatives: Cloud Tasks (new service, IAM, an HTTP handler, cost; adds a dependency for a few runs a day), Pub/Sub (same plus
   ordering concerns). SQL Server already holds run state, so the lease adds no infrastructure.
 
+## D-046 Reuse the newest reading of every recent cycle, chosen from the tables — Accepted (user, 2026-12-12; Gate 2d)
+- Problem (F-2): runs offered the AI service only the records of the single latest successful run, so a student whose field
+  differed from the previous run's paid again to read pages verified the day before.
+- Selected: `RunProcessor.RecentVerifiedRecordsAsync` picks cycles from the tables (`EligibilityEvaluations` joined to runs and
+  cycles: successful runs within the 90-day lookback, cycle not Rejected), keeps the newest reading per cycle, newest first, at most
+  50 (the AI service's limit), and sends each as the exact record its run produced. The AI service still applies the 7-day freshness
+  policy per source, relevance to the student's goal and the "named university must be covered" rule (D-024) before reusing anything.
+- Why not rebuild records from the normalized rows: while a revision is pending (D-045) the rows keep the original facts, so a
+  rebuilt record could be outdated; the stored record is also exactly what was verified. Records contain no student data
+  (checked by a test); records from other students' runs were already shared this way and are public opportunity data.
+- Effect to watch: with more recent records available, a run skips research entirely more often (D-024 conditions unchanged).
+- No schema, API or AI-contract change. Limits: the cap of 50 takes the newest cycles; rows for 90 days are grouped in memory
+  (small today; revisit with a SQL-side "latest per cycle" query if evaluations grow large).
+
 ## D-045 Changed official details become reviewable revisions, never overwrites — Accepted (user, 2026-12-12; Gate 2c)
 - Problem (F-1, F-9): a re-read page with different requirements under an existing cycle label was discarded silently while the
   student saw the new values; evidence rows had no verification time or prompt version.
