@@ -13,7 +13,7 @@ public contracts, cloud resources or spend credit, and are never started without
 |---|---|---|---|---|
 | 1 | Audit, roadmap, decisions, baseline tests | all | — | ✅ Done 2026-12-12 (Python 518 / .NET 150 passed) |
 | 2a | **Education Context Layer v1** (Python, no schema change): versioned YAML under `ai-service/education-context/` (terminology, fields, study stages, GB geography, operational policies) with Pydantic schemas, a validator CLI and tests; existing modules read from it; behaviour unchanged (all current tests still pass) | F-3, F-4 (policy source) | Approval (architecture) | ✅ Done 2026-12-12 (approved; Python 537 passed; `docs/CONTEXT_ARCHITECTURE.md`) |
-| 2b | Opportunity lifecycle (Upcoming / Open / Closed / Unknown) computed deterministically in one place; one freshness policy shared by both services; UI labels | F-4 | — | Planned |
+| 2b | Opportunity lifecycle (Upcoming / Open / Closed / Unknown) computed deterministically in one place; one freshness policy shared by both services; UI labels | F-4 | — | ✅ Done 2026-12-12 (D-044; Python 538, .NET 167 passed) |
 | 2c | **Provenance on change**: record source content changes and re-extracted requirement differences as conflicts/revisions instead of discarding them; per-fact verification time and prompt version | F-1, F-9 | **Approval (EF migration)** | Planned |
 | 2d | Knowledge reuse from the opportunity tables (recent verified cycles by source), replacing "latest run JSON only" | F-2 | Approval (behaviour change) | Planned |
 | 3a | Run cancellation (`Cancelled` state shared with Python, `POST runs/{id}/cancel`, owner-only) | F-6 | **Approval (public API + enum)** | Planned |
@@ -25,6 +25,7 @@ public contracts, cloud resources or spend credit, and are never started without
 | 5a | Daily AI budgets per user and per deployment (fail closed with a clear message) | F-7 | Approval (behaviour) | Planned |
 | 5b | Separate migration and runtime database logins in Cloud SQL | F-11 | **Approval (cloud change)** | Planned |
 | 6 | Evaluation: context-layer regression set; Gate 3c-a live extraction A/B (pending since 2026-11-26) | §17 | **Approval (credit)** | Planned |
+| 5c | Update NuGet packages with high-severity advisories (`Microsoft.Extensions.Validation` 10.0.15, `Microsoft.Bcl.Cryptography` 10.0.2) | F-13 | Approval (dependency change) | Planned |
 | 7 | Production readiness: docs drift fixes (F-10), deployment/rollback runbook review | F-10 | Redeploy needs approval | Planned |
 
 ## Gate 2a design (approved and implemented 2026-12-12)

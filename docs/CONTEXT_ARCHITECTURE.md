@@ -34,7 +34,8 @@ Every eligibility and relevance decision depends on it, so it needs review, prov
 - Every never-inferred rule points at a decision in `docs/DECISIONS.md` and at code that exists.
 - The container image copies the folder.
 
+- The .NET record lookback is never shorter than the longest freshness window the schema allows (one freshness owner, D-044).
+
 ## Not yet done (planned gates)
-- One freshness policy shared with .NET (`RunProcessor.CacheWindow` still holds its own 7 days) — Gate 2b.
 - Glossary from the context injected into the extraction prompt (`extraction.v4`) — Gate 3c, needs a paid A/B check.
 - GB district list review against the official Government of Gilgit-Baltistan list (file is `draft`) — needs a human with the source.

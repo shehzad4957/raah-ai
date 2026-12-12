@@ -204,3 +204,15 @@ def test_validator_cli_reports_problems_with_exit_code_1(ctx_copy: Path, capsys:
     _edit(ctx_copy / "terminology/fields.yaml", "phrases: [llb, law]", "phrases: [llb, law, law]")
     assert validate_main(["--root", str(ctx_copy)]) == 1
     assert "INVALID" in capsys.readouterr().out
+
+
+def test_dotnet_lookback_covers_every_allowed_freshness_window() -> None:
+    """The freshness policy lives only in the context; .NET must never send fewer records than the policy could keep (Gate 2b)."""
+    from app.context.models import OperationalPoliciesFile
+
+    max_days = next(m.le for m in OperationalPoliciesFile.model_fields["freshness_days"].metadata if hasattr(m, "le"))
+    processor = (REPO / "src" / "Raah.Infrastructure" / "Runs" / "RunProcessor.cs").read_text(encoding="utf-8-sig")
+    match = re.search(r"CachedRecordsLookback = TimeSpan\.FromDays\((\d+)\)", processor)
+    assert match, "RunProcessor.CachedRecordsLookback not found"
+    assert int(match.group(1)) >= max_days
+    assert "TimeSpan.FromDays(7)" not in processor  # no second copy of the 7-day policy

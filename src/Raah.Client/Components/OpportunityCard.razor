@@ -4,7 +4,9 @@
     var (classification, classificationTone) = Display.Classification(evaluation.Classification);
     var (verification, verificationTone) = Display.Verification(record.Cycle.Verification.Status);
     var plan = Result.Plan;
-    var (deadline, deadlineDetail, deadlineTone) = Display.Deadline(record.Cycle.ClosesOn, Today);
+    var (deadline, deadlineDetail, deadlineTone) = Display.Deadline(record.Cycle.ClosesOn, Today, record.Cycle.OpensOn);
+    var (intake, intakeTone) = Display.IntakeText(
+        Display.IntakeStatus(record.Cycle.OpensOn, record.Cycle.ClosesOn, record.Cycle.Verification.Status, Today), record.Cycle.OpensOn);
     var met = evaluation.Matched?.Count ?? 0;
     var failed = evaluation.Failed?.Count ?? 0;
     var toConfirm = evaluation.Missing?.Count ?? 0;
@@ -19,6 +21,7 @@
         <div class="badges">
             <StatusBadge Label="@classification" Tone="@classificationTone" />
             <StatusBadge Label="@verification" Tone="@verificationTone" />
+            <StatusBadge Label="@intake" Tone="@intakeTone" />
             @if (record.Cycle.DataOrigin == "DemoFixture")
             {
                 <StatusBadge Label="Demo data — not live" Tone="Display.Tone.Neutral" />

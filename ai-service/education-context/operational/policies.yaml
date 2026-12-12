@@ -6,7 +6,8 @@ reviewStatus: reviewed
 reviewedOn: 2026-11-24
 provenance: Values moved unchanged from app/workflow/runner.py (WorkflowLimits) and app/agents/verification.py (DEFAULT_FRESHNESS).
 # A source page read and verified within this many days may be reused instead of read again (D-030, D-037).
-# The .NET backend has its own copy (RunProcessor.CacheWindow); unifying the two is Gate 2b.
+# This is the only freshness setting: the .NET backend sends recent records (RunProcessor.CachedRecordsLookback, 90 days, the
+# highest value allowed here) and the AI service keeps only those within this window.
 freshnessDays: 7
 # Most documents sent to extraction in one run (D-031).
 maxDocumentsPerRun: 8

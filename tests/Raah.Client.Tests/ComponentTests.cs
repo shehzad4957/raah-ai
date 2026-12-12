@@ -118,6 +118,25 @@ public sealed class ComponentTests : BunitContext
         Assert.DoesNotContain("Demo data", cut.Markup);
     }
 
+    [Theory]
+    [InlineData(null, null, "Dates not stated")]
+    [InlineData(null, "2027-01-04", "Open now")]
+    [InlineData("2026-12-01", "2027-01-04", "Opens 1 Dec 2026")]
+    [InlineData(null, "2026-11-01", "Closed")]
+    public void Opportunity_card_shows_the_intake_status(string? opensOn, string? closesOn, string expected)
+    {
+        var report = Samples.Report("Completed", [Samples.Result("NEST Scholarships", "PotentiallyEligible", closesOn: closesOn, opensOn: opensOn)]);
+        var result = ReportVm.From(JsonSerializer.SerializeToElement(report, new JsonSerializerOptions(JsonSerializerDefaults.Web)))!.Results![0];
+
+        var cut = Render<OpportunityCard>(p => p.Add(c => c.Result, result).Add(c => c.Today, new DateOnly(2026, 11, 24)));
+
+        Assert.Contains(expected, cut.FindAll(".badges *").Select(b => b.TextContent.Trim()));
+        if (opensOn is not null)
+        {
+            Assert.DoesNotContain("days left", cut.Markup); // an intake that has not opened is not counted down
+        }
+    }
+
     [Fact]
     public void Unverified_and_demo_records_are_clearly_labelled()
     {

@@ -89,5 +89,9 @@ cd ai-service; .\.venv\Scripts\python -m pytest
 and limits, validation failures, safe YAML loading, never-inferred rule references, Dockerfile copy). Eligibility evaluation
 (offline): 63 cases, 100 % agreement, 0 false-eligible. .NET unchanged (150 passed at the 2026-12-12 baseline).
 
+2026-12-12 (Gate 2b): pytest 538 passed (+1 lookback/policy check). .NET 167 passed, 0 failed (Domain 13, Application 20,
+Client 66 = 49 + 17 intake-status/deadline/card tests, Integration 68). Build: 0 compiler warnings, 12 NU1903 package advisory
+warnings (F-13).
+
 ## Known failing tests
 None.

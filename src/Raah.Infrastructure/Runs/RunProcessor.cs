@@ -20,7 +20,10 @@ internal sealed class RunProcessor(
     IOptions<AiServiceOptions> options,
     ILogger<RunProcessor> logger)
 {
-    public static readonly TimeSpan CacheWindow = TimeSpan.FromDays(7);
+    /// <summary>How far back to look for reusable records. Not the freshness policy: the AI service decides per source what is
+    /// fresh (education-context/operational/policies.yaml, at most 90 days) and drops the rest, so this only has to be at least
+    /// that maximum. Checked by ai-service/tests/test_context.py.</summary>
+    public static readonly TimeSpan CachedRecordsLookback = TimeSpan.FromDays(90);
 
     public async Task ProcessAsync(Guid runId, CancellationToken stoppingToken)
     {
@@ -88,10 +91,10 @@ internal sealed class RunProcessor(
         return request.ToJsonString();
     }
 
-    /// <summary>Records from the latest successful run within the cache window; the AI service re-checks freshness per source.</summary>
+    /// <summary>Records from the latest successful run within the lookback; the AI service applies the freshness policy per source.</summary>
     private async Task<JsonArray> RecentVerifiedRecordsAsync(CancellationToken ct)
     {
-        var since = Now - CacheWindow;
+        var since = Now - CachedRecordsLookback;
         var latest = await db.AgentExecutions.AsNoTracking()
             .Where(r => (r.State == WorkflowState.Completed || r.State == WorkflowState.NeedsHumanReview)
                         && r.CompletedAt >= since && r.ResultJson != null)

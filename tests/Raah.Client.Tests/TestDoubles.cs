@@ -89,14 +89,15 @@ internal static class Samples
     public static object Evidence(string passage = "Applicant must be a citizen of Gilgit-Baltistan") =>
         new { sourceUrl = "https://www.doecgb.gov.pk/nominations/nest-scholarships/criteria", passage, locator = "NEST Scholarships Criteria" };
 
-    public static object Result(string name, string classification, string status = "Verified", string origin = "Live", string? closesOn = null) => new
+    public static object Result(string name, string classification, string status = "Verified", string origin = "Live", string? closesOn = null,
+        string? opensOn = null) => new
     {
         record = new
         {
             slug = name.ToLowerInvariant().Replace(' ', '-'), name, sponsor = "DOEC GB", opportunityType = (string?)null,
             cycle = new
             {
-                cycleLabel = "2026", opensOn = (string?)null, closesOn, applicationUrl = (string?)null,
+                cycleLabel = "2026", opensOn, closesOn, applicationUrl = (string?)null,
                 requiredDocuments = new[] { new { name = "Attested certificates", evidence = Evidence("Certificates/Transcript/Degrees to be attached must be attested") } },
                 dataOrigin = origin,
                 verification = new

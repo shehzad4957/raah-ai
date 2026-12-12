@@ -88,6 +88,13 @@ like an open one. The brief's states (Open / Upcoming / Closed / Expired / Unkno
 `NextReviewOn` per record — freshness is a single 7-day constant (`WorkflowLimits.freshness`, `RunProcessor.CacheWindow`, duplicated
 in both services).
 
+Resolved 2026-12-12 by Gate 2b (D-044).
+
+### F-13 (H, security) NuGet packages with known high-severity advisories (found 2026-12-12, Gate 2b build)
+`dotnet build` reports NU1903 for `Microsoft.Extensions.Validation` 10.0.15 (GHSA-rqwp-67g9-2w53; Raah.Client and test projects)
+and `Microsoft.Bcl.Cryptography` 10.0.2 (GHSA-jhxf-6qff-p2jg; integration tests). Not introduced by this programme; the
+advisories were published after the packages were pinned. Fix: patch-level updates (roadmap Gate 5c), then full test run.
+
 ### F-5 (M) Single-instance, non-resumable background processing (known, D-036)
 `ChannelRunQueue` is in-memory; `RunWorker` processes one run at a time; on restart, unfinished runs are marked Failed (correctly —
 no silent paid re-runs). Consequences: Cloud Run `maxScale` must stay 1 for the web service; a deploy during a run fails it; no

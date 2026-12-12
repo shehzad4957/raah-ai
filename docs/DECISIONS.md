@@ -299,6 +299,19 @@
 - Alternatives: Cloud Tasks (new service, IAM, an HTTP handler, cost; adds a dependency for a few runs a day), Pub/Sub (same plus
   ordering concerns). SQL Server already holds run state, so the lease adds no infrastructure.
 
+## D-044 Intake status judged at viewing time; one freshness owner — Accepted (user, 2026-12-12; Gate 2b)
+- Problem (F-4): an intake opening in the future was shown as open with "N days left"; .NET held its own 7-day copy of the
+  freshness policy (`RunProcessor.CacheWindow`).
+- Intake status: `Display.IntakeStatus` in the client is the only place that decides Upcoming / Open / Closed / Unknown, from the
+  official dates and verification status on the day the result is viewed. Computing it in the AI service would freeze it at run
+  time, so an old report would keep saying "Open". Open needs a stated closing date not yet passed; no dates = Unknown (never
+  assumed open); Expired or a passed closing date = Closed. The eligibility engine's own "closed = NotEligible" rule (D-034) is
+  unchanged and is judged at run time, which is correct for a decision recorded with the run.
+- Freshness: only `education-context/operational/policies.yaml` defines it. .NET sends records from a 90-day lookback
+  (`CachedRecordsLookback`, the highest value the policy schema allows) and the AI service drops anything outside the policy, as it
+  already did per source. Same records are reused as before; a Python test keeps the lookback >= the schema maximum.
+- No schema, API or contract change.
+
 ## D-043 Education Context Layer lives in the AI service as validated YAML — Accepted (user, 2026-12-12; implemented Gate 2a)
 - See `docs/IMPLEMENTATION_ROADMAP.md` → Gate 2a design. Reviewed, version-controlled meaning (terminology, fields, geography,
   operational policies) moves out of code; runtime opportunity data stays in SQL Server. No invented content.

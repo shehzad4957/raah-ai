@@ -6,7 +6,10 @@
 - 2026-12-12 Gate 2a done (approved): Education Context Layer `ai-service/education-context/` + `app/context/` (D-043 Accepted);
   enum_text, geography, relevance filter, WorkflowLimits, DEFAULT_FRESHNESS read from it. pytest 537 passed; eligibility eval
   63 cases 0 false-eligible. GB districts file is `draft`. Docker not installed locally (image build not tested).
-  Next: Gate 2b lifecycle + shared freshness (awaiting approval). D-042 (lease worker) still Proposed.
+- 2026-12-12 Gate 2b done (approved, D-044): `Display.IntakeStatus` (Upcoming/Open/Closed/Unknown at viewing time) + card badge,
+  upcoming deadline says "Opens …"; freshness only in policies.yaml, .NET `CachedRecordsLookback` 90 days. pytest 538, .NET 167.
+  New finding F-13: NU1903 advisories on Microsoft.Extensions.Validation 10.0.15 / Microsoft.Bcl.Cryptography 10.0.2 (Gate 5c).
+  Next: Gate 2c provenance on change (needs EF migration approval). D-042 (lease worker) still Proposed.
 
 ## Earlier state (2026-11-23)
 - Plan: Agentic Navigator brief (docs/ROADMAP.md). Stack unchanged; SQL Server kept (D-002).

@@ -84,12 +84,47 @@ public static class Display
         _ => field,
     };
 
-    /// <summary>Deadline wording and urgency. Dates are official values; "days left" is simple calendar arithmetic.</summary>
-    public static (string Label, string? Detail, Tone Tone) Deadline(DateOnly? closesOn, DateOnly today)
+    public enum Intake { Upcoming, Open, Closed, Unknown }
+
+    /// <summary>The one place the client decides whether an intake is open. Judged on the official dates when the result is
+    /// viewed (not when the run happened), so an old report never shows a past intake as open. Open needs a stated closing
+    /// date that has not passed; without any date the status is Unknown, never assumed open.</summary>
+    public static Intake IntakeStatus(DateOnly? opensOn, DateOnly? closesOn, string? verificationStatus, DateOnly today)
     {
+        if (verificationStatus == "Expired" || closesOn is { } closes && closes < today)
+        {
+            return Intake.Closed;
+        }
+
+        if (opensOn is { } opens && opens > today)
+        {
+            return Intake.Upcoming;
+        }
+
+        return closesOn is null ? Intake.Unknown : Intake.Open;
+    }
+
+    public static (string Label, Tone Tone) IntakeText(Intake intake, DateOnly? opensOn) => intake switch
+    {
+        Intake.Open => ("Open now", Tone.Positive),
+        Intake.Upcoming => ($"Opens {opensOn:d MMM yyyy}", Tone.Caution),
+        Intake.Closed => ("Closed", Tone.Negative),
+        _ => ("Dates not stated", Tone.Neutral),
+    };
+
+    /// <summary>Deadline wording and urgency. Dates are official values; "days left" is simple calendar arithmetic.
+    /// For an intake that has not opened yet the detail says when it opens instead of counting down.</summary>
+    public static (string Label, string? Detail, Tone Tone) Deadline(DateOnly? closesOn, DateOnly today, DateOnly? opensOn = null)
+    {
+        var upcoming = opensOn is { } opens && opens > today && (closesOn is null || closesOn >= today);
         if (closesOn is not { } date)
         {
-            return ("Not stated in the official source", null, Tone.Neutral);
+            return ("Not stated in the official source", upcoming ? $"Opens {opensOn:d MMM yyyy}" : null, Tone.Neutral);
+        }
+
+        if (upcoming)
+        {
+            return (date.ToString("d MMMM yyyy"), $"Opens {opensOn:d MMM yyyy}", Tone.Neutral);
         }
 
         var days = date.DayNumber - today.DayNumber;

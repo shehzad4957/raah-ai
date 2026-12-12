@@ -21,6 +21,34 @@ public sealed class DisplayTests
     }
 
     [Theory]
+    [InlineData(null, null, "Verified", Display.Intake.Unknown)]                  // no dates: never assumed open
+    [InlineData("2026-10-01", null, "Verified", Display.Intake.Unknown)]          // opened, no closing date stated
+    [InlineData(null, "2026-11-23", "Verified", Display.Intake.Closed)]
+    [InlineData(null, "2026-11-24", "Verified", Display.Intake.Open)]             // closes today
+    [InlineData(null, "2027-01-04", "Verified", Display.Intake.Open)]
+    [InlineData("2026-11-24", "2027-01-04", "Verified", Display.Intake.Open)]     // opens today
+    [InlineData("2026-12-01", "2027-01-04", "Verified", Display.Intake.Upcoming)]
+    [InlineData("2026-12-01", null, "Verified", Display.Intake.Upcoming)]
+    [InlineData(null, "2027-01-04", "Expired", Display.Intake.Closed)]            // verification says expired
+    [InlineData("2027-02-01", "2026-11-20", "NeedsReview", Display.Intake.Closed)] // inconsistent dates: closed wins
+    public void Intake_status_is_judged_on_official_dates_when_viewed(string? opens, string? closes, string verification, Display.Intake expected)
+    {
+        Assert.Equal(expected, Display.IntakeStatus(Parse(opens), Parse(closes), verification, Today));
+    }
+
+    [Theory]
+    [InlineData("2026-12-01", "2027-01-04", "4 January 2027", "Opens 1 Dec 2026")]
+    [InlineData("2026-12-01", null, "Not stated in the official source", "Opens 1 Dec 2026")]
+    [InlineData("2026-10-01", "2027-01-04", "4 January 2027", "41 days left")] // already open: countdown as before
+    public void Deadline_of_an_upcoming_intake_says_when_it_opens(string? opens, string? closes, string label, string detail)
+    {
+        var (actualLabel, actualDetail, _) = Display.Deadline(Parse(closes), Today, Parse(opens));
+        Assert.Equal((label, detail), (actualLabel, actualDetail));
+    }
+
+    private static DateOnly? Parse(string? value) => value is null ? null : DateOnly.Parse(value);
+
+    [Theory]
     [InlineData("Eligible", null, Display.ResultGroup.WorthApplying)]
     [InlineData("PotentiallyEligible", "2027-01-04", Display.ResultGroup.WorthApplying)]
     [InlineData("PotentiallyEligible", "2026-10-20", Display.ResultGroup.NotNow)] // closed: never "worth applying"
