@@ -279,3 +279,26 @@
   screen. Evaluation reports add per-case attempts, repair rate and the ledger summary (needed for Gate 3c-a).
 - Model lifecycle (Vertex AI model-versions page, read 2026-11-26): `gemini-3.5-flash` released 2026-05-19, retirement
   "May 19, 2027 or later", no replacement listed. Standard PayGo locations for it: `global`, `us`, `eu`.
+
+## D-040 Next-generation programme: incremental gates over the existing system — Accepted (2026-12-12)
+- Problem: a broad "next generation" brief (context layer, knowledge management, provenance, freshness, reliability) could invite a
+  rewrite. The Phase-1 audit (`docs/ARCHITECTURE_AUDIT.md`) found most of the brief already implemented; gaps are specific (F-1 … F-12).
+- Selected: gated plan in `docs/IMPLEMENTATION_ROADMAP.md`; each gate is tested, documented and approved before the next.
+- Documentation: decisions stay in this file (the brief's `ARCHITECTURE_DECISIONS.md` would duplicate it); progress stays in
+  `memory.md` (instead of a separate `IMPLEMENTATION_PROGRESS.md`); `docs/ROADMAP.md` keeps the MVP history.
+
+## D-041 Vector retrieval stays deferred (confirms D-011) — Accepted (2026-12-12)
+- Measured scale: 42 sources, at most 8 documents read per run, evidence matched verbatim; no retrieval miss has been observed.
+- Revisit when evaluation shows misses caused by document selection, or the verified corpus per field exceeds what deterministic
+  selection can cover (order of 200 documents). Retrieval never counts as verification either way.
+
+## D-042 Durable runs via a SQL Server lease worker (not Cloud Tasks / Pub/Sub) — Proposed (2026-12-12, awaiting approval)
+- Problem (F-5): in-memory queue forces one web instance and fails runs on every restart.
+- Proposal: workers claim queued `AgentExecutions` rows with an atomic UPDATE that sets `LeaseExpiresAt` (column exists, unused),
+  renew it while streaming, and treat an expired lease as abandoned (still marked Failed, never silently re-run — paid calls).
+- Alternatives: Cloud Tasks (new service, IAM, an HTTP handler, cost; adds a dependency for a few runs a day), Pub/Sub (same plus
+  ordering concerns). SQL Server already holds run state, so the lease adds no infrastructure.
+
+## D-043 Education Context Layer lives in the AI service as validated YAML — Proposed (2026-12-12, awaiting approval)
+- See `docs/IMPLEMENTATION_ROADMAP.md` → Gate 2a design. Reviewed, version-controlled meaning (terminology, fields, geography,
+  operational policies) moves out of code; runtime opportunity data stays in SQL Server. No invented content.

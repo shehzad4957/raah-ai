@@ -1,6 +1,11 @@
 # Development Memory
 
-## Current state (2026-11-23)
+## Current state (2026-12-12)
+- **Next-generation programme started** (D-040): Gate 1 audit done — `docs/ARCHITECTURE_AUDIT.md` (findings F-1..F-12),
+  `docs/IMPLEMENTATION_ROADMAP.md` (gates 2a..7), decisions D-040..D-043. Baseline 2026-12-12: Python 518 passed, .NET 150 passed.
+  Next: Gate 2a Education Context Layer (proposed, awaiting approval). D-042 (lease worker) and D-043 are Proposed.
+
+## Earlier state (2026-11-23)
 - Plan: Agentic Navigator brief (docs/ROADMAP.md). Stack unchanged; SQL Server kept (D-002).
 - Last completed: **Phase 10 — Frontend**; **Phase 11 in progress** — evaluation dataset v1 (draft labels, needs human review) and harness
   `app/evaluation/` done; eligibility 56/56, 0 false-eligible. Live runs now go through Vertex AI (D-032), each one approved first.

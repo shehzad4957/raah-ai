@@ -2,6 +2,8 @@
 
 Plan replaced on 2026-11-23 by the **Agentic Education Opportunity Navigator** brief. Stack unchanged (SQL Server kept).
 
+Next-generation programme (2026-12-12 onward): see `docs/IMPLEMENTATION_ROADMAP.md`. This file keeps the MVP phase history.
+
 ## MVP
 A student submits a profile (form or natural language) → orchestrator runs Discovery → Extraction → Verification → Eligibility → Planning
 over a small set of official sources (HEC and DOEC GB first; GBEEF replaced by DOEC GB because its official domain could not be
