@@ -299,6 +299,25 @@
 - Alternatives: Cloud Tasks (new service, IAM, an HTTP handler, cost; adds a dependency for a few runs a day), Pub/Sub (same plus
   ordering concerns). SQL Server already holds run state, so the lease adds no infrastructure.
 
+## D-047 Gemini Developer API key with a daily request limit — Accepted (user, 2026-12-12)
+- Why: the Vertex AI credit expired; every Gemini call in the run of 2026-12-12 failed with 403, so no document was extracted
+  and the run showed no results. The user has a working Gemini API key with a limit of 20 requests a day.
+- Selected: `LLM_PROVIDER=gemini-api` beside `vertex-ai` (D-032 stays available). The key is `GEMINI_API_KEY` in
+  `ai-service/.env`, read only through settings (`SecretStr`), passed to google-genai/ADK with enterprise mode explicitly off,
+  so stray `GOOGLE_GENAI_USE_VERTEXAI`/project variables cannot switch the backend. ADC is not probed for this provider.
+- `LLM_DAILY_REQUEST_LIMIT` (0 = off; 20 locally): checked in `attempt_call` before every attempt, retries included, so it
+  covers extraction, profile parsing, OCR, search and planning. Over the limit -> `QuotaExhaustedError`, nothing sent; the run
+  reports documents not read "because the AI usage limit was reached". The count is kept in `ai-service/.runtime/` (git-ignored)
+  so restarts do not reset it. Day boundary 00:00 UTC-8 (Google resets free-tier quotas at midnight Pacific; Windows Python has
+  no tz database and no package was added) - during US daylight saving our day starts an hour late, never early.
+- Budget: a full run uses about 1 + up to 8 extraction calls (search and AI plan wording off), so 20 a day is about two full
+  runs; runs answered from reused recent readings (D-046) use far fewer.
+- Privacy: on the free tier Google may use prompts and replies to improve its products (Gemini API terms). Only the minimal,
+  name- and email-free profile fields and official page text are sent (unchanged), but the student consent text, which names
+  Vertex AI, should be reviewed before real students use this configuration.
+- Test change: `test_no_api_key_setting_exists` (D-032) was replaced by a test that `gemini_api_key` is the only model key
+  setting and Vertex AI never uses it.
+
 ## D-046 Reuse the newest reading of every recent cycle, chosen from the tables — Accepted (user, 2026-12-12; Gate 2d)
 - Problem (F-2): runs offered the AI service only the records of the single latest successful run, so a student whose field
   differed from the previous run's paid again to read pages verified the day before.

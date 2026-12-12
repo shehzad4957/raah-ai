@@ -1,19 +1,25 @@
-"""Shared Gemini call policy on Vertex AI: one client configuration, per-operation generation settings, an attempt loop that
+"""Shared Gemini call policy (Vertex AI or the Gemini API, D-047): one client configuration, per-operation generation settings, an attempt loop that
 records every attempt in the run's usage ledger, per-attempt timeout, pacing and the daily-quota breaker.
 
-Authentication is Application Default Credentials (decision D-032); no API key is ever passed or read by this service.
+Vertex AI authenticates with Application Default Credentials (D-032); the Gemini API with GEMINI_API_KEY from settings (D-047),
+never from the process environment. An optional daily request limit is enforced before every attempt.
 Retries run here, not inside google-genai (decision D-039): the SDK is set to a single attempt per request so that every
 attempt, including failed and timed-out ones, is visible to the ledger and checked against the run's spending cap.
 """
 
 import asyncio
+import json
 import math
+import os
 import random
 import re
+import threading
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
+from pathlib import Path
 from typing import Any, TypeVar
 
 import httpx
@@ -27,6 +33,7 @@ from app.llm.usage import Outcome, Prices, UsageLedger
 RETRYABLE_STATUS = (429, 500, 502, 503, 504)
 
 NOT_CONFIGURED = "Vertex AI is not configured (GOOGLE_CLOUD_PROJECT, GOOGLE_CLOUD_LOCATION and LLM_MODEL are required)"
+GEMINI_API_NOT_CONFIGURED = "Gemini API is not configured (GEMINI_API_KEY and LLM_MODEL are required)"
 
 
 class Operation(StrEnum):
@@ -88,10 +95,15 @@ def http_options(settings: Settings) -> types.HttpOptions:
 
 
 def vertex_client_kwargs(settings: Settings) -> dict[str, Any]:
-    """google.genai.Client arguments for Vertex AI. Explicit project/location make the SDK ignore any API key found in the
-    process environment, so the backend can never silently switch to the Gemini Developer API."""
+    """google.genai.Client arguments for the configured provider. Vertex AI: explicit project/location make the SDK ignore
+    any API key found in the process environment. Gemini API (D-047): the key from settings, enterprise mode explicitly off
+    so environment variables cannot switch the backend to Vertex AI."""
     if not settings.llm_config_complete:
-        raise ValueError(NOT_CONFIGURED)
+        raise ValueError(GEMINI_API_NOT_CONFIGURED if settings.llm_provider == "gemini-api" else NOT_CONFIGURED)
+    if settings.llm_provider == "gemini-api":
+        assert settings.gemini_api_key is not None  # guaranteed by llm_config_complete
+        return {"enterprise": False, "api_key": settings.gemini_api_key.get_secret_value(),
+                "http_options": http_options(settings)}
     return {"enterprise": True, "project": settings.google_cloud_project, "location": settings.google_cloud_location,
             "http_options": http_options(settings)}
 
@@ -173,6 +185,7 @@ async def attempt_call(*, settings: Settings, ledger: UsageLedger, operation: Op
     attempts = settings.llm_max_retries + 1
     worst = worst_case_cost(settings, operation, input_chars)
     for attempt in range(1, attempts + 1):
+        daily_limit(settings).take()  # every attempt is a request against the daily quota; raises QuotaExhaustedError
         reservation = ledger.reserve(operation.value, model, worst, attempt)
         try:
             reply = await call()
@@ -228,6 +241,54 @@ class CallGate:
             if self._last is not None and (delay := self._last + self.interval - now) > 0:
                 await asyncio.sleep(delay)
             self._last = time.monotonic()
+
+
+class DailyRequestLimit:
+    """At most `limit` Gemini requests per day (D-047), shared by every caller in the process and kept in a small JSON file
+    so restarting the service does not reset it. Days start at 00:00 UTC-8: Google resets free-tier quotas at midnight
+    Pacific time; during US daylight saving this day starts an hour later than Google's, so it is never more permissive."""
+
+    DAY_OFFSET = timedelta(hours=-8)
+
+    def __init__(self, limit: int, path: Path, now: Callable[[], datetime] = lambda: datetime.now(UTC)) -> None:
+        self.limit = limit
+        self._path = path
+        self._now = now
+        self._lock = threading.Lock()
+
+    def _today(self) -> str:
+        return (self._now() + self.DAY_OFFSET).date().isoformat()
+
+    def _used_today(self) -> int:
+        try:
+            data = json.loads(self._path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return 0
+        return int(data.get("used", 0)) if isinstance(data, dict) and data.get("day") == self._today() else 0
+
+    def remaining(self) -> int:
+        with self._lock:
+            return max(0, self.limit - self._used_today())
+
+    def take(self) -> None:
+        if self.limit <= 0:
+            return
+        with self._lock:
+            used = self._used_today()
+            if used >= self.limit:
+                raise QuotaExhaustedError(f"the daily limit of {self.limit} AI requests has been used up")
+            self._path.parent.mkdir(parents=True, exist_ok=True)
+            temp = self._path.with_suffix(".tmp")
+            temp.write_text(json.dumps({"day": self._today(), "used": used + 1}), encoding="utf-8")
+            os.replace(temp, self._path)
+
+
+_daily_limits: dict[tuple[int, str], DailyRequestLimit] = {}
+
+
+def daily_limit(settings: Settings) -> DailyRequestLimit:
+    key = (settings.llm_daily_request_limit, settings.llm_daily_usage_file)
+    return _daily_limits.setdefault(key, DailyRequestLimit(settings.llm_daily_request_limit, Path(settings.llm_daily_usage_file)))
 
 
 _gates: dict[tuple[str, float], CallGate] = {}

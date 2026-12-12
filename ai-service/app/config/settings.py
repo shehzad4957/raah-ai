@@ -17,9 +17,14 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     max_request_bytes: int = Field(default=2_000_000, gt=0)
 
-    # Gemini through Vertex AI only (decision D-032). Authentication is Application Default Credentials: no API key exists
-    # in this service. Project, location and model must be set together or not at all.
-    llm_provider: Literal["vertex-ai"] = "vertex-ai"
+    # Gemini provider (D-047). "vertex-ai": Application Default Credentials; project, location and model set together or not
+    # at all (D-032). "gemini-api": a Gemini Developer API key (GEMINI_API_KEY) plus LLM_MODEL; project/location are ignored.
+    llm_provider: Literal["vertex-ai", "gemini-api"] = "vertex-ai"
+    gemini_api_key: SecretStr | None = None
+    # Most Gemini requests (attempts, retries included) sent per day; 0 = no limit. The day starts at 00:00 UTC-8 (Google's
+    # free-tier quota resets at midnight Pacific time). Counted in llm_daily_usage_file so a restart does not reset it.
+    llm_daily_request_limit: int = Field(default=0, ge=0, le=100_000)
+    llm_daily_usage_file: str = ".runtime/ai-daily-requests.json"
     google_cloud_project: str | None = None
     google_cloud_location: str | None = None
     llm_model: str | None = None
@@ -60,6 +65,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _vertex_settings_complete_or_absent(self) -> Self:
+        if self.llm_provider == "gemini-api":
+            if self.gemini_api_key is not None and not (self.llm_model and self.llm_model.strip()):
+                raise ValueError("incomplete Gemini API configuration, missing: LLM_MODEL")
+            return self
         values = {"GOOGLE_CLOUD_PROJECT": self.google_cloud_project, "GOOGLE_CLOUD_LOCATION": self.google_cloud_location,
                   "LLM_MODEL": self.llm_model}
         missing = [name for name, value in values.items() if not (value and value.strip())]
@@ -73,7 +82,10 @@ class Settings(BaseSettings):
 
     @property
     def llm_config_complete(self) -> bool:
-        """Project, location and model are set. Says nothing about whether credentials exist or are valid."""
+        """Vertex AI: project, location and model are set. Gemini API: key and model are set. Says nothing about whether the
+        credentials are valid."""
+        if self.llm_provider == "gemini-api":
+            return bool(self.gemini_api_key and self.gemini_api_key.get_secret_value().strip() and self.llm_model)
         return bool(self.google_cloud_project and self.google_cloud_location and self.llm_model)
 
 

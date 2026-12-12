@@ -43,4 +43,7 @@ def find_adc() -> CredentialStatus:
 
 
 def credential_status(settings: Settings, probe: CredentialProbe = find_adc) -> CredentialStatus:
-    return probe() if settings.llm_config_complete else CredentialStatus.NOT_CHECKED
+    if not settings.llm_config_complete:
+        return CredentialStatus.NOT_CHECKED
+    # Gemini API (D-047): the key itself is the credential; ADC is not used.
+    return CredentialStatus.FOUND if settings.llm_provider == "gemini-api" else probe()

@@ -18,8 +18,10 @@ def vertex_settings(**overrides: object) -> Settings:
     return Settings(service_api_key=KEY, **{**VERTEX, **overrides})  # type: ignore[arg-type]
 
 
-def test_no_api_key_setting_exists() -> None:
-    assert not any("api_key" in name and name != "service_api_key" for name in Settings.model_fields)
+def test_the_only_model_api_key_setting_is_gemini_api_key_and_vertex_never_uses_it() -> None:
+    # D-047 replaces "no API key setting exists" (D-032): the Gemini API provider needs one key, read only from settings.
+    assert [n for n in Settings.model_fields if "api_key" in n and n != "service_api_key"] == ["gemini_api_key"]
+    assert "api_key" not in vertex_client_kwargs(vertex_settings(gemini_api_key="unused-key"))
 
 
 def test_default_timeout_is_45000_ms_and_the_sdk_makes_one_attempt_per_request() -> None:

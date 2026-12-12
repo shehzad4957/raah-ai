@@ -12,7 +12,8 @@ Settings.model_config["env_file"] = None
 
 _SETTING_ENV_VARS = (
     "SERVICE_API_KEY", "LLM_MODEL", "LLM_PROVIDER", "LLM_FALLBACK_MODELS", "EMBEDDING_MODEL", "ENVIRONMENT",
-    "GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION",
+    "GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION", "LLM_DAILY_REQUEST_LIMIT",
+    "LLM_DAILY_USAGE_FILE",
     # Read directly by google-genai / ADK from the process environment; any of them could change the backend or the auth.
     "GOOGLE_GENAI_USE_ENTERPRISE", "GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_API_KEY", "GEMINI_API_KEY",
     "GOOGLE_APPLICATION_CREDENTIALS",

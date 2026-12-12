@@ -24,6 +24,8 @@ htmlcov/
 # Environment / secrets
 .env
 .env.*
+# AI service daily request counter (D-047)
+ai-service/.runtime/
 !.env.example
 *.pfx
 *.p12
