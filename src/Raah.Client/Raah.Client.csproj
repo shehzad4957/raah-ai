@@ -4,7 +4,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <!-- Hosted by Raah.Api with UseBlazorFrameworkFiles/UseStaticFiles: publish plain (non-fingerprinted) framework files and a
+         plain index.html. With fingerprinting, the hosted Release publish kept the '#[.{fingerprint}]' placeholder in index.html,
+         so the browser requested _framework/blazor.webassembly and got 404 (seen on Cloud Run, 2026-11-26). -->
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
   </PropertyGroup>
 
   <ItemGroup>

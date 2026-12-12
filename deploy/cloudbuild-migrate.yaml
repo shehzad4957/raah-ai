@@ -1,0 +1,9 @@
+# Builds the EF Core migration runner image (Dockerfile.migrate). Used once per schema change:
+#   gcloud builds submit . --config deploy/cloudbuild-migrate.yaml --substitutions=_TAG=v1
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "Dockerfile.migrate", "-t", "us-central1-docker.pkg.dev/$PROJECT_ID/raah/raah-migrate:${_TAG}", "."]
+images:
+  - "us-central1-docker.pkg.dev/$PROJECT_ID/raah/raah-migrate:${_TAG}"
+substitutions:
+  _TAG: v1

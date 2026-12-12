@@ -1,0 +1,18 @@
+# Files NOT uploaded to Cloud Build for the web image (gcloud builds submit from the repository root).
+.git/
+.vs/
+.claude/
+**/bin/
+**/obj/
+TestResults/
+artifacts/
+ai-service/
+tests/
+docs/
+project demo/
+*.user
+.env
+.env.*
+**/appsettings.*.local.json
+secrets.json
+*credentials*.json

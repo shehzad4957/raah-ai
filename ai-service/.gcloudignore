@@ -1,0 +1,13 @@
+# Files NOT uploaded to Cloud Build when deploying the AI service (gcloud run deploy --source ai-service).
+# Never upload local secrets or the virtual environment.
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+evaluation/
+.gcloudignore
+.git/

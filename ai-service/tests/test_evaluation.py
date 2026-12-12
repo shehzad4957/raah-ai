@@ -11,7 +11,10 @@ DATA = datasets.load("v1")
 
 def test_dataset_loads_real_pages_profiles_and_a_complete_expectation_grid() -> None:
     real = [c for c in DATA.cases if not c.synthetic]
-    assert len(real) == 5 and all(c.source.url.startswith("https://www.doecgb.gov.pk/") for c in real)
+    # 5 DOEC GB pages + the FAST-NUCES BS Computing case (approved 2026-11-26, AND/OR across sections).
+    assert len(real) == 6
+    assert sum(c.source.url.startswith("https://www.doecgb.gov.pk/") for c in real) == 5
+    assert [c.source.url for c in real if c.id == "nu-bs-computing"] == ["https://nu.edu.pk/Admissions/EligibilityCriteria"]
     assert all(c.source.url.startswith("synthetic://") for c in DATA.cases if c.synthetic)
     assert set(DATA.expected) == set(DATA.profiles)
     assert all(set(row) == {c.id for c in DATA.cases} for row in DATA.expected.values())
@@ -24,14 +27,15 @@ def test_engine_matches_hand_labels_with_no_false_eligible() -> None:
     assert report["datasetProblems"] == []  # every gold quote verifies verbatim against the captured page
     assert report["falseEligible"] == []
     assert report["mismatches"] == [], report["mismatches"]
-    assert report["cases"] == 56
+    assert report["cases"] == 63  # 7 profiles x 9 opportunities (was 56 before the FAST-NUCES case)
 
 
 def test_gold_replay_scores_perfectly() -> None:
     report = asyncio.run(run_extraction(DATA, GoldReplayLlm(DATA)))
 
-    assert report["documents"] == 5
+    assert report["documents"] == 6
     assert report["conditionRecall"] == report["conditionPrecision"] == report["structureAccuracy"] == 1.0
+    assert report["groupingAccuracy"] == 1.0
     assert report["evidenceCorrectness"] == 1.0 and report["unsupportedClaims"] == 0 and report["hallucinatedFields"] == []
     assert report["verifiedRate"] == 1.0
 

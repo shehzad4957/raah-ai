@@ -1,0 +1,17 @@
+# One-off EF Core migration runner (Cloud Run job inside the VPC, because the database has a private IP only).
+# The bundle applies exactly the migrations in src/Raah.Infrastructure/Migrations; the SQL was reviewed before use.
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY Directory.Build.props Raah.slnx ./
+COPY src/ src/
+RUN dotnet tool install --tool-path /tools dotnet-ef --version 10.0.15
+# Framework-dependent bundle: a self-contained linux-x64 bundle would pull the Blazor client's (non-existent) Mono runtime pack.
+RUN dotnet restore src/Raah.Api/Raah.Api.csproj
+RUN /tools/dotnet-ef migrations bundle --project src/Raah.Infrastructure --startup-project src/Raah.Api \
+      --configuration Release -o /out/efbundle
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+COPY --from=build /out/efbundle /efbundle
+USER $APP_UID
+# Connection string from the secret-backed environment variable; never on the command line in the job definition.
+ENTRYPOINT ["sh", "-c", "exec /efbundle --connection \"$ConnectionStrings__Default\""]

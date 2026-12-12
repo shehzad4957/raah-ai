@@ -55,10 +55,17 @@
   Gate 3c-prep: cost controls (D-039) — per-operation thinking levels, usage ledger incl. OCR/search/thinking, $0.75 run cap,
   truncation handling; retries moved from the SDK into `attempt_call`. Python tests 503 passed. Duplicate decisions D-021..D-026
   (2026-11-23 set) renumbered D-033..D-038. Initial commit 4b33645.
-- 2026-11-26: prices verified by the user ($1.50 in / $9.00 out, global). Hard evaluation page fetched (FAST-NUCES eligibility,
+- 2026-11-26: prices confirmed via search results of the pricing page ($1.50 in / $9.00 out, global); user's live-page check pending. Hard evaluation page fetched (FAST-NUCES eligibility,
   no AI) and labelled as DRAFT `evaluation/datasets/v1/drafts/nu-bs-computing.json` — awaiting user review. Added: AND/OR grouping
   score, `sectionHeadings` filter, `--suite extraction-ab` with a shared $0.60 total cap. Python tests 518 passed.
   Next: user reviews the labels -> merge the case -> Gate 3c-a (12 calls). PROFILE_1/2 and Cloud Run not approved.
+- 2026-11-26 DEPLOYED (user-approved, demo day 24 h): https://raah-web-140416044456.us-central1.run.app — Cloud SQL (private IP),
+  raah-ai internal, secrets in Secret Manager; health/ready and auth verified. Resources: docs/CLOUD_USAGE.md. Teardown after the day
+  needs the user's approval. Labels approved + case merged; extraction MEDIUM; Gate 3c-a deferred (deployment first).
+  App address now https://shadraah-140416044456.us-central1.run.app (Cloud Run `shadraah`, web v3; Firebase declined, APIs disabled).
+  raah-web v2: WASM fingerprinting off (hosted publish left an unreplaced fingerprint placeholder -> 404 -> app stuck loading).
+- 2026-11-26 OFFLINE (user request): Cloud Run services deleted, Cloud SQL stopped (data kept). Redeploy on request with
+  `deploy/redeploy.ps1` (saved configs in `deploy/services/`); offline again with `deploy/undeploy.ps1`. See docs/CLOUD_USAGE.md.
 - Open: Phase 12 deployment (Cloud Run, service account with roles/aiplatform.user). Evaluation accounts `eval-*@example.com` / `ui-*@example.com` exist in `RaahAi` (dev data, safe to delete on request).
 
 ## Known issues

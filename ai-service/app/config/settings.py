@@ -40,13 +40,13 @@ class Settings(BaseSettings):
 
     # Thinking level per AI operation (decision D-039), sent as ThinkingConfig.thinking_level; "" = the model's default
     # (MEDIUM for gemini-3.5-flash). thinking_budget is never sent. An unknown value fails at startup.
-    llm_thinking_extraction: ThinkingSetting = "low"
+    llm_thinking_extraction: ThinkingSetting = "medium"  # first deployment (user, 2026-11-26); LOW only if Gate 3c-a shows no recall loss
     llm_thinking_profile: ThinkingSetting = "minimal"
     llm_thinking_planning: ThinkingSetting = "minimal"
     llm_thinking_ocr: ThinkingSetting = "minimal"
     llm_thinking_search: ThinkingSetting = "low"
     # Prices per million tokens used for cost ESTIMATES (Standard PayGo, global endpoint). Output includes thinking tokens.
-    # Verified on the live Vertex AI pricing page on 2026-11-26 (docs/CLOUD_USAGE.md).
+    # Confirmed via search results of the pricing page, 2026-11-26; live-page check pending (docs/CLOUD_USAGE.md).
     llm_price_input_per_million: float = Field(default=1.50, gt=0)
     llm_price_output_per_million: float = Field(default=9.00, gt=0)
     # Hard cap per run on estimated AI spend; a call whose worst case could cross it is not sent.

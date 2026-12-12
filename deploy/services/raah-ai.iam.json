@@ -1,0 +1,12 @@
+﻿{
+  "bindings": [
+    {
+      "members": [
+        "allUsers"
+      ],
+      "role": "roles/run.invoker"
+    }
+  ],
+  "etag": "BwZhL56jnG0=",
+  "version": 1
+}

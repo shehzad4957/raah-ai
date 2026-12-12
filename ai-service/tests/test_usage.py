@@ -72,7 +72,8 @@ def call_once(settings: Settings, ledger: UsageLedger, replies: list, operation:
 def test_default_thinking_levels_per_operation() -> None:
     s = vertex_settings()
     levels = {op: generation_config(s, op).thinking_config.thinking_level for op in Operation}  # type: ignore[union-attr]
-    assert levels == {Operation.EXTRACTION: types.ThinkingLevel.LOW, Operation.PROFILE: types.ThinkingLevel.MINIMAL,
+    # Extraction MEDIUM for the first deployment (user decision 2026-11-26), pending the Gate 3c-a A/B check.
+    assert levels == {Operation.EXTRACTION: types.ThinkingLevel.MEDIUM, Operation.PROFILE: types.ThinkingLevel.MINIMAL,
                       Operation.PLANNING: types.ThinkingLevel.MINIMAL, Operation.OCR: types.ThinkingLevel.MINIMAL,
                       Operation.SEARCH: types.ThinkingLevel.LOW}
 

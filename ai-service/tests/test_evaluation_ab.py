@@ -66,8 +66,12 @@ def test_section_filter_keeps_only_named_sections_and_rejects_unknown_headings()
         load_source(folder, manifest, {**item, "sectionHeadings": ["No such heading"]})
 
 
-def test_draft_case_is_not_loaded_by_the_suites_until_merged() -> None:
-    assert "nu-bs-computing" not in [c.id for c in load("v1").cases]
+def test_approved_nu_case_gives_the_model_only_the_bs_computing_sections() -> None:
+    case = next(c for c in load("v1").cases if c.id == "nu-bs-computing")
+    assert [s.locator for s in case.source.segments] == ["Eligibility Criteria", "Undergraduate Programs",
+                                                         "2. BS (Computing Programs)", "Computing Domain:"]
+    groups = [c.any_of_group for c in case.gold.conditions if c.any_of_group]
+    assert groups == ["hssc-subjects", "hssc-subjects"] and case.gold.closes_on is None
 
 
 class _CostedReplay:

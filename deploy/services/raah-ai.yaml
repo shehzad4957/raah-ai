@@ -1,0 +1,75 @@
+﻿apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    run.googleapis.com/ingress: internal
+    run.googleapis.com/ingress-status: internal
+    run.googleapis.com/maxScale: '3'
+    run.googleapis.com/urls: '["https://raah-ai-140416044456.us-central1.run.app","https://raah-ai-xe5mkyvsga-uc.a.run.app"]'
+  labels:
+    cloud.googleapis.com/location: us-central1
+  name: raah-ai
+  namespace: '140416044456'
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '2'
+        run.googleapis.com/client-name: gcloud
+        run.googleapis.com/client-version: 594.0.1
+        run.googleapis.com/startup-cpu-boost: 'true'
+      labels:
+        client.knative.dev/nonce: zylzjxcipx
+        run.googleapis.com/startupProbeType: Default
+    spec:
+      containerConcurrency: 4
+      containers:
+      - env:
+        - name: GOOGLE_CLOUD_PROJECT
+          value: starry-diode-414116
+        - name: GOOGLE_CLOUD_LOCATION
+          value: global
+        - name: LLM_PROVIDER
+          value: vertex-ai
+        - name: LLM_MODEL
+          value: gemini-3.5-flash
+        - name: ENVIRONMENT
+          value: Production
+        - name: LOG_LEVEL
+          value: INFO
+        - name: SEARCH_ENABLED
+          value: 'false'
+        - name: PLANNING_AI_WORDING
+          value: 'false'
+        - name: LLM_MIN_INTERVAL_SECONDS
+          value: '1'
+        - name: LLM_THINKING_EXTRACTION
+          value: medium
+        - name: LLM_MAX_RUN_COST_USD
+          value: '0.75'
+        - name: LLM_FALLBACK_MODELS
+        - name: SERVICE_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: raah-service-key
+        image: us-central1-docker.pkg.dev/starry-diode-414116/raah/raah-ai:v1
+        ports:
+        - containerPort: 8080
+          name: http1
+        resources:
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        startupProbe:
+          failureThreshold: 1
+          periodSeconds: 240
+          tcpSocket:
+            port: 8080
+          timeoutSeconds: 240
+      sandboxes: {}
+      serviceAccountName: raah-ai-sa@starry-diode-414116.iam.gserviceaccount.com
+      timeoutSeconds: 900
+  traffic:
+  - latestRevision: true
+    percent: 100

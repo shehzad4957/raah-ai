@@ -179,6 +179,85 @@
           {"condition_type": "MinPercentage", "operator": "Gte", "number_value": 50, "unit": "percent", "description": "Minimum 50% marks in HSSC", "mandatory": true, "quote": "Minimum 50% marks in HSSC"}
         ]
       }
+    },
+    {
+      "id": "nu-bs-computing",
+      "document": "nu_eligibility_criteria.html",
+      "synthetic": false,
+      "sectionHeadings": [
+        "Eligibility Criteria",
+        "Undergraduate Programs",
+        "2. BS (Computing Programs)",
+        "Computing Domain:"
+      ],
+      "scoring": {
+        "nameKeywords": [
+          "Computing",
+          "Computer Science"
+        ],
+        "typeAnyOf": [
+          "Admission",
+          null
+        ],
+        "requiredDocumentKeywords": [],
+        "acceptableExtraPassages": [
+          "awaiting result are also eligible to apply",
+          "NTS test from specific universities will not be acceptable",
+          "Weightage of Admission Test marks",
+          "Marks obtained in HSSC part I and II OR",
+          "Merit cut-off marks to be determined by the University",
+          "All documents/transcripts will be checked at the time of admission"
+        ]
+      },
+      "gold": {
+        "describes_specific_opportunity": true,
+        "name": "BS Computing programmes admission (AI, Computer Science, Cyber Security, Data Science, Software Engineering)",
+        "name_quote": "Bachelor of Science (Computer Science)",
+        "opportunity_type": "Admission",
+        "opportunity_type_quote": "eligible to apply for admission in computing programs",
+        "opens_on": null,
+        "closes_on": null,
+        "conditions": [
+          {
+            "condition_type": "MinPercentage",
+            "operator": "Gte",
+            "number_value": 60,
+            "unit": "percent",
+            "description": "Minimum 60% marks in SSC (Matric) or equivalent",
+            "mandatory": true,
+            "quote": "SSC (Matric) or an equivalent examination 60% minimum marks"
+          },
+          {
+            "condition_type": "MinPercentage",
+            "operator": "Gte",
+            "number_value": 50,
+            "unit": "percent",
+            "description": "Minimum 50% marks in HSSC (FSc) or equivalent",
+            "mandatory": true,
+            "quote": "HSSC (FSc) or an equivalent examination 50% minimum marks"
+          },
+          {
+            "condition_type": "Other",
+            "description": "Mathematics studied at HSSC or equivalent level",
+            "mandatory": true,
+            "any_of_group": "hssc-subjects",
+            "quote": "Courses studied at HSSC or equivalent level Mathematics"
+          },
+          {
+            "condition_type": "Other",
+            "description": "Or: pre-medical students who have passed additional mathematics (or are awaiting the result)",
+            "mandatory": true,
+            "any_of_group": "hssc-subjects",
+            "quote": "Pre-medical students who have passed additional maths or they are waiting for results are eligible to apply for admission in computing programs"
+          },
+          {
+            "condition_type": "Other",
+            "description": "Take one admission test: FAST-NUCES test, SAT, or NTS NAT-IE / NAT-ICS",
+            "mandatory": true,
+            "quote": "Applicant must select only one out of the three admission test options"
+          }
+        ]
+      }
     }
   ]
 }

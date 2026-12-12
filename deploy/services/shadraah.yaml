@@ -1,0 +1,71 @@
+﻿apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    run.googleapis.com/ingress: all
+    run.googleapis.com/ingress-status: all
+    run.googleapis.com/maxScale: '3'
+    run.googleapis.com/urls: '["https://shadraah-140416044456.us-central1.run.app","https://shadraah-xe5mkyvsga-uc.a.run.app"]'
+  labels:
+    cloud.googleapis.com/location: us-central1
+  name: shadraah
+  namespace: '140416044456'
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '1'
+        run.googleapis.com/client-name: gcloud
+        run.googleapis.com/client-version: 594.0.1
+        run.googleapis.com/cpu-throttling: 'false'
+        run.googleapis.com/network-interfaces: '[{"network":"default","subnetwork":"default"}]'
+        run.googleapis.com/startup-cpu-boost: 'true'
+        run.googleapis.com/vpc-access-egress: all-traffic
+      labels:
+        client.knative.dev/nonce: xdvqsiepzl
+        run.googleapis.com/startupProbeType: Default
+    spec:
+      containerConcurrency: 80
+      containers:
+      - env:
+        - name: AiService__BaseUrl
+          value: https://raah-ai-140416044456.us-central1.run.app
+        - name: ReverseProxy__TrustForwardedHeaders
+          value: 'true'
+        - name: ASPNETCORE_ENVIRONMENT
+          value: Production
+        - name: ConnectionStrings__Default
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: raah-db-connection
+        - name: Jwt__SigningKey
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: raah-jwt-signing-key
+        - name: AiService__ApiKey
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: raah-service-key
+        image: us-central1-docker.pkg.dev/starry-diode-414116/raah/raah-web:v3
+        ports:
+        - containerPort: 8080
+          name: http1
+        resources:
+          limits:
+            cpu: '1'
+            memory: 512Mi
+        startupProbe:
+          failureThreshold: 1
+          periodSeconds: 240
+          tcpSocket:
+            port: 8080
+          timeoutSeconds: 240
+      sandboxes: {}
+      serviceAccountName: raah-web-sa@starry-diode-414116.iam.gserviceaccount.com
+      timeoutSeconds: 300
+  traffic:
+  - latestRevision: true
+    percent: 100

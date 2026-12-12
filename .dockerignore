@@ -1,0 +1,16 @@
+.git/
+.vs/
+.claude/
+**/bin/
+**/obj/
+TestResults/
+artifacts/
+ai-service/
+tests/
+docs/
+project demo/
+.env
+.env.*
+**/appsettings.*.local.json
+secrets.json
+*credentials*.json
