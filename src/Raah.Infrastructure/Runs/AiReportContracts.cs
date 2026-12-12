@@ -27,7 +27,8 @@ internal sealed record AiVerification(VerificationStatus Status, JsonElement Che
 
 internal sealed record AiCycle(
     string CycleLabel, EducationLevel? TargetLevel, DateOnly? OpensOn, DateOnly? ClosesOn, string? ApplicationUrl, List<string>? Procedure,
-    List<AiRequiredDocument>? RequiredDocuments, JsonElement? Requirements, DataOrigin DataOrigin, AiVerification Verification);
+    List<AiRequiredDocument>? RequiredDocuments, JsonElement? Requirements, DataOrigin DataOrigin, AiVerification Verification,
+    string? ExtractionPromptVersion = null);
 
 internal sealed record AiSource(
     string Url, string UrlHash, string Domain, string? Title, string? ContentType, string? ContentHash, DateOnly? PublishedOn,

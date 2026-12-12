@@ -21,12 +21,13 @@ explicit `OnDelete` (cascade only for owned children), every record carries `Dat
 | OpportunitySources | Url, UrlHash (SHA-256 of canonical URL, unique), Domain, Title?, ContentType?, ContentHash?, PublishedOn?, RetrievedAt, LastCheckedAt, Reachable, FailureReason? |
 | CycleSources | (CycleId, SourceId) composite key |
 | EligibilityRequirements | CycleId, ParentId? (self-reference → AND/OR tree), NodeType (And/Or/Condition), ConditionType (required iff Condition), Operator?, ValueJson (with unit), Description, IsMandatory, EvidenceId?, SortOrder |
-| ExtractedEvidence | CycleId, SourceId, FieldName, Passage, Locator?, Confidence? |
+| ExtractedEvidence | CycleId, SourceId, FieldName, Passage, Locator?, Confidence?, VerifiedAt?, PromptVersion? (both since 2026-12-12, D-045) |
 | VerificationResults | CycleId, Status, ChecksJson, ConflictsJson, CheckedAt |
 | AgentExecutions | UserId (owner), StudentProfileId?, State, RequestText? (redacted), ProfileSnapshotJson, Error?, CreatedAt, StartedAt?, CompletedAt?, LeaseExpiresAt? |
 | AgentExecutionSteps | ExecutionId, Sequence (unique per run), State, Agent, Tool?, InputSummary?, OutputSummary?, Status, StartedAt, DurationMs?, SourceUrlsJson, Error? |
 | EligibilityEvaluations | ExecutionId, CycleId (unique pair), Classification, MatchedJson, FailedJson, MissingJson, Explanation, EvidenceRefsJson, EngineVersion, EvaluatedAt |
 | ApplicationPlans / ApplicationTasks | Plan: EvaluationId (unique), Summary. Task: PlanId, Title, Detail?, DueOn?, Origin (Official/Suggested), Status, EvidenceId?, SortOrder, CompletedAt? |
+| CycleRevisions | CycleId (cascade), FirstSeenInExecutionId? (pointer, no FK), FactsFingerprint char(64) (unique with CycleId), FactsJson, ChangesJson, SourceContentChanged, PromptVersion?, Status (PendingReview/Accepted/Rejected), FirstSeenAt, LastSeenAt, TimesSeen (check: >= 1, LastSeenAt >= FirstSeenAt). A later reading whose facts differ from the stored cycle (D-045) |
 | AuditLogs | UserId?, Action, EntityType, EntityId?, Details?, CreatedAt |
 
 Delete behaviour: cascade only for owned children (user → profile → academic records; user → executions → steps/evaluations → plan → tasks;
@@ -39,7 +40,8 @@ cycle → sources link/evidence/requirements/verification). Opportunities, cycle
 | `20261123134312_InitialSchema` (navigator model + identity) | `RaahAi`, `RaahAi_Test` | Applied and verified with sqlcmd (22 tables incl. history, seeded roles/permissions) |
 | `20261123162125_NavigatorRuns` (additive: `Opportunities.OpportunityType` → NULL; `ApplicationPlans.SummarySource` nvarchar(20) NOT NULL DEFAULT 'template'; `AgentExecutions.ResultJson` nvarchar(max) NULL; index (State, CompletedAt)) | `RaahAi`, `RaahAi_Test` | Applied to `RaahAi` on 2026-11-23 (`dotnet ef database update --no-build`, because Visual Studio was running the API and locked `bin/`); verified with sqlcmd: history row present, `ResultJson` nvarchar NULL, `SummarySource` nvarchar NOT NULL, `OpportunityType` NULL |
 
+| `20261212121559_CycleRevisionsAndEvidenceProvenance` (additive: table `CycleRevisions`; `ExtractedEvidence.VerifiedAt` datetime2 NULL, `PromptVersion` nvarchar(40) NULL) | `RaahAi`, `RaahAi_Test` | SQL reviewed (only ADD/CREATE). Applied to `RaahAi` 2026-12-12; verified with sqlcmd (history row, columns, table, 2 indexes; 17 cycles / 182 evidence / 25 runs unchanged). Rollback: `dotnet ef database update ProfileTargetInstitution` |
 Persistence of a run (`Infrastructure/Runs/RunResultWriter.cs`): opportunities matched by slug, sources by URL hash, cycles by
-(opportunity, label). Existing cycles are never overwritten (only a new VerificationResult row and status). New cycles store the
+(opportunity, label). Existing cycles are never overwritten (only a new VerificationResult row and status); a reading with different facts is kept as a `CycleRevisions` row (D-045). New cycles store the
 requirement tree as rows (self-referencing), evidence rows linked to sources, required documents JSON. Evaluations, plans and tasks
 (with evidence links) are inserted per run; the full report JSON is kept on `AgentExecutions.ResultJson`. All in one SaveChanges.

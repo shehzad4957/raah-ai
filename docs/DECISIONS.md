@@ -299,6 +299,21 @@
 - Alternatives: Cloud Tasks (new service, IAM, an HTTP handler, cost; adds a dependency for a few runs a day), Pub/Sub (same plus
   ordering concerns). SQL Server already holds run state, so the lease adds no infrastructure.
 
+## D-045 Changed official details become reviewable revisions, never overwrites — Accepted (user, 2026-12-12; Gate 2c)
+- Problem (F-1, F-9): a re-read page with different requirements under an existing cycle label was discarded silently while the
+  student saw the new values; evidence rows had no verification time or prompt version.
+- Selected: compare facts (not wording) with `CycleFacts`; keep differing readings in `CycleRevisions` (unique per cycle +
+  fingerprint, PendingReview / Accepted / Rejected); flag Verified -> NeedsReview with the reason in the conflicts; add a note to
+  the student's report. `ExtractedEvidence.VerifiedAt` and `PromptVersion` added; the AI service sends `extractionPromptVersion`
+  (optional, so stored reports without it still load).
+- Alternatives: overwrite the cycle (rejected: loses verified history, violates "never overwritten"); compare raw JSON (rejected:
+  every rephrasing would be a "change"); a new cycle per reading (rejected: the intake is the same; duplicates for students).
+- `FirstSeenInExecutionId` is deliberately not a foreign key: runs are deleted with their owner's account, knowledge is not.
+- Migration `CycleRevisionsAndEvidenceProvenance` (additive: 1 table, 2 nullable columns). Rollback: `dotnet ef database update
+  ProfileTargetInstitution` drops only the new table and columns (revision rows and the two new evidence values are lost; nothing
+  else changes). Applied to `RaahAi` 2026-12-12, verified with sqlcmd; existing rows unchanged (17 cycles, 182 evidence, 25 runs).
+- Not built: reviewing revisions (screen/API, `opportunities.review` permission exists) and applying an accepted revision.
+
 ## D-044 Intake status judged at viewing time; one freshness owner — Accepted (user, 2026-12-12; Gate 2b)
 - Problem (F-4): an intake opening in the future was shown as open with "N days left"; .NET held its own 7-day copy of the
   freshness policy (`RunProcessor.CacheWindow`).

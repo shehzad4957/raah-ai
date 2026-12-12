@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Raah.Domain.Entities;
 using Raah.Domain.Enums;
@@ -7,7 +8,9 @@ using Raah.Infrastructure.Persistence;
 namespace Raah.Infrastructure.Runs;
 
 /// <summary>Persists a final report as normalized rows. Opportunities are matched by slug, sources by URL hash, cycles by
-/// (opportunity, label). An existing cycle is never overwritten: only a new verification result and status are recorded.</summary>
+/// (opportunity, label). An existing cycle is never overwritten: only a new verification result and status are recorded.
+/// When a later reading of an existing cycle states different facts, the reading is kept as a <see cref="CycleRevision"/>
+/// for review and the cycle is flagged NeedsReview (Gate 2c, D-045) instead of the difference being discarded.</summary>
 internal sealed class RunResultWriter(RaahDbContext db, TimeProvider timeProvider)
 {
     // Entities added earlier in the same report are not yet in the database; without these caches a second result that
@@ -16,13 +19,27 @@ internal sealed class RunResultWriter(RaahDbContext db, TimeProvider timeProvide
     private readonly Dictionary<string, Opportunity> _opportunitiesBySlug = new();
     private readonly Dictionary<(Guid, string), OpportunityCycle> _cycles = new();
 
+    // Content fingerprint each source had in the database before this report overwrote it (null = new or unknown).
+    private readonly Dictionary<string, string?> _previousContentHash = new();
+    private readonly List<string> _changeNotes = [];
+
+    // Provenance stamp for evidence rows written while processing the current result.
+    private EvidenceStamp _stamp = new(null, null);
+
+    /// <summary>Plain-language notes for the student about cycles whose official details changed since RAAH stored them.</summary>
+    public IReadOnlyList<string> ChangeNotes => _changeNotes;
+
     public async Task WriteAsync(AgentExecution execution, AiReport report, CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
         foreach (var result in report.Results ?? [])
         {
+            var incoming = result.Record.Cycle;
+            _stamp = new EvidenceStamp(
+                incoming.ExtractionPromptVersion is null ? null : Clip(incoming.ExtractionPromptVersion, 40),
+                incoming.Verification.Status == VerificationStatus.Verified ? incoming.Verification.CheckedAt.UtcDateTime : null);
             var sources = await UpsertSourcesAsync(result.Record.Sources, cancellationToken);
-            var cycle = await UpsertCycleAsync(result.Record, sources, cancellationToken);
+            var cycle = await UpsertCycleAsync(execution, result.Record, sources, now, cancellationToken);
 
             var evaluation = new EligibilityEvaluation
             {
@@ -80,6 +97,8 @@ internal sealed class RunResultWriter(RaahDbContext db, TimeProvider timeProvide
                 _sourcesByHash[source.UrlHash] = entity;
             }
 
+            _previousContentHash.TryAdd(source.UrlHash, entity.ContentHash);
+
             entity.Url = Clip(source.Url, 2048);
             entity.Domain = Clip(source.Domain, 253);
             entity.Title = source.Title is null ? entity.Title : Clip(source.Title, 500);
@@ -96,7 +115,8 @@ internal sealed class RunResultWriter(RaahDbContext db, TimeProvider timeProvide
         return byUrl;
     }
 
-    private async Task<OpportunityCycle> UpsertCycleAsync(AiRecord record, Dictionary<string, OpportunitySource> sources, CancellationToken ct)
+    private async Task<OpportunityCycle> UpsertCycleAsync(AgentExecution execution, AiRecord record, Dictionary<string, OpportunitySource> sources,
+                                                          DateTime now, CancellationToken ct)
     {
         if (!_opportunitiesBySlug.TryGetValue(record.Slug, out var opportunity))
         {
@@ -117,24 +137,93 @@ internal sealed class RunResultWriter(RaahDbContext db, TimeProvider timeProvide
 
         var verification = record.Cycle.Verification;
         var key = (opportunity.Id, record.Cycle.CycleLabel);
+        string? changeSummary = null;
         if (!_cycles.TryGetValue(key, out var cycle))
         {
-            cycle = await db.OpportunityCycles.SingleOrDefaultAsync(c => c.OpportunityId == opportunity.Id && c.CycleLabel == record.Cycle.CycleLabel, ct)
-                    ?? AddNewCycle(opportunity, record.Cycle, sources);
+            cycle = await db.OpportunityCycles.Include(c => c.Requirements)
+                .SingleOrDefaultAsync(c => c.OpportunityId == opportunity.Id && c.CycleLabel == record.Cycle.CycleLabel, ct);
+            if (cycle is null)
+            {
+                cycle = AddNewCycle(opportunity, record.Cycle, sources);
+            }
+            else
+            {
+                changeSummary = await RecordRevisionIfChangedAsync(execution, cycle, record, now, ct);
+            }
+
             _cycles[key] = cycle;
         }
 
-        // Existing cycles keep their requirements and evidence; only the latest verification is added.
-        cycle.VerificationStatus = verification.Status;
+        // Existing cycles keep their requirements and evidence; only the latest verification is added. A pending revision
+        // lowers Verified to NeedsReview (stronger statuses such as Rejected or Expired are kept).
+        var status = changeSummary is not null && verification.Status == VerificationStatus.Verified ? VerificationStatus.NeedsReview : verification.Status;
+        var conflicts = JsonNode.Parse(verification.Conflicts.GetRawText()) as JsonArray ?? [];
+        if (changeSummary is not null)
+        {
+            conflicts.Add(changeSummary);
+        }
+
+        cycle.VerificationStatus = status;
         cycle.LastCheckedAt = verification.CheckedAt.UtcDateTime;
         cycle.VerificationResults.Add(new VerificationResult
         {
-            Status = verification.Status,
+            Status = status,
             ChecksJson = verification.Checks.GetRawText(),
-            ConflictsJson = verification.Conflicts.GetRawText(),
+            ConflictsJson = conflicts.ToJsonString(),
             CheckedAt = verification.CheckedAt.UtcDateTime,
         });
         return cycle;
+    }
+
+    /// <summary>Compares a reading with the stored cycle. Returns a conflict summary when the facts differ and the version is
+    /// pending review; null when they match or the same version was already reviewed (accepted or rejected).</summary>
+    private async Task<string?> RecordRevisionIfChangedAsync(AgentExecution execution, OpportunityCycle cycle, AiRecord record, DateTime now,
+                                                             CancellationToken ct)
+    {
+        var stored = CycleFacts.FromStored(cycle);
+        var read = CycleFacts.FromIncoming(record.Cycle);
+        if (read.Canonical == stored.Canonical)
+        {
+            return null;
+        }
+
+        var changes = read.DifferencesFrom(stored);
+        var contentChanged = record.Sources.Any(s => s.ContentHash is { } hash
+            && _previousContentHash.TryGetValue(s.UrlHash, out var before) && before is not null && before != hash);
+        var revision = await db.CycleRevisions.SingleOrDefaultAsync(r => r.CycleId == cycle.Id && r.FactsFingerprint == read.Fingerprint, ct);
+        if (revision is null)
+        {
+            revision = new CycleRevision
+            {
+                CycleId = cycle.Id,
+                FirstSeenInExecutionId = execution.Id,
+                FactsFingerprint = read.Fingerprint,
+                FactsJson = JsonSerializer.Serialize(record.Cycle, AiJson.Options),
+                ChangesJson = JsonSerializer.Serialize(changes),
+                SourceContentChanged = contentChanged,
+                PromptVersion = _stamp.PromptVersion,
+                FirstSeenAt = now,
+                LastSeenAt = now,
+            };
+            db.CycleRevisions.Add(revision);
+        }
+        else
+        {
+            revision.LastSeenAt = now;
+            revision.TimesSeen++;
+            revision.SourceContentChanged |= contentChanged;
+        }
+
+        if (revision.Status != CycleRevisionStatus.PendingReview)
+        {
+            return null;
+        }
+
+        var shown = string.Join("; ", changes.Take(3)) + (changes.Count > 3 ? $"; and {changes.Count - 3} more" : "");
+        _changeNotes.Add($"{record.Name}: the official source now states different details than when RAAH first stored this intake " +
+                         $"({cycle.CreatedAt:d MMM yyyy}): {shown}. The details shown come from the latest reading; the change is recorded for review.");
+        return $"The facts read differ from the stored version of this cycle ({changes.Count} change(s), " +
+               $"{(contentChanged ? "source page changed" : "source page fingerprint unchanged or unknown")}); kept as a revision for review.";
     }
 
     private OpportunityCycle AddNewCycle(Opportunity opportunity, AiCycle incoming, Dictionary<string, OpportunitySource> sources)
@@ -211,8 +300,8 @@ internal sealed class RunResultWriter(RaahDbContext db, TimeProvider timeProvide
         }
     }
 
-    private static ExtractedEvidence? Evidence(OpportunityCycle cycle, Dictionary<string, OpportunitySource> sources, AiEvidence? evidence,
-                                               string field, DateTime now)
+    private ExtractedEvidence? Evidence(OpportunityCycle cycle, Dictionary<string, OpportunitySource> sources, AiEvidence? evidence,
+                                        string field, DateTime now)
     {
         if (evidence is null || !sources.TryGetValue(evidence.SourceUrl, out var source))
         {
@@ -223,10 +312,13 @@ internal sealed class RunResultWriter(RaahDbContext db, TimeProvider timeProvide
         {
             Cycle = cycle, Source = source, FieldName = Clip(field, 100), Passage = Clip(evidence.Passage, 4000),
             Locator = evidence.Locator is null ? null : Clip(evidence.Locator, 200), Confidence = evidence.Confidence, CreatedAt = now,
+            VerifiedAt = _stamp.VerifiedAt, PromptVersion = _stamp.PromptVersion,
         };
         cycle.Evidence.Add(row);
         return row;
     }
 
     private static string Clip(string value, int max) => value.Length <= max ? value : value[..max];
+
+    private sealed record EvidenceStamp(string? PromptVersion, DateTime? VerifiedAt);
 }

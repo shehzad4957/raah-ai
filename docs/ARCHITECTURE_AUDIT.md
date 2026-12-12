@@ -69,6 +69,8 @@ overwritten in place, so the content change itself is not kept either.
 Brief §8 asks: detect change → re-extract → compare → flag conflicts → controlled update. Today step 1 is not recorded and steps 3–5 do
 not exist.
 
+Resolved 2026-12-12 by Gate 2c (D-045, `docs/EVIDENCE_PROVENANCE.md`); the review screen/API for revisions remains.
+
 ### F-2 (H) Runtime knowledge reuse uses only the latest run's JSON
 `RunProcessor.RecentVerifiedRecordsAsync` sends the AI service the `results[].record` of the **single most recent** completed run
 (any user, ≤ 7 days). If that run was for a different field (e.g. MBBS), a CS student gets no reuse even when CS records verified
@@ -116,6 +118,8 @@ detected, consent given, run started) are only in application logs.
 ### F-9 (L) Provenance fields partly implicit
 Evidence rows lack their own verification timestamp/status (it lives per cycle in `VerificationResults.ChecksJson`) and
 `ExtractedEvidence` has no extraction prompt version. The data is reconstructable but not queryable per fact.
+
+Resolved 2026-12-12 by Gate 2c (`VerifiedAt`, `PromptVersion`).
 
 ### F-10 (L) Docs drift
 `docs/ARCHITECTURE.md` still says "Phase 10 next" and shows `gbeef.org.pk`; `docs/AI_ARCHITECTURE.md` header says "agents: Phases

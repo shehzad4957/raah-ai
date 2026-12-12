@@ -320,6 +320,69 @@ namespace Raah.Infrastructure.Persistence.Migrations
                     b.ToTable("AuditLogs", (string)null);
                 });
 
+            modelBuilder.Entity("Raah.Domain.Entities.CycleRevision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ChangesJson")
+                        .IsRequired()
+                        .HasMaxLength(-1)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CycleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FactsFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("FactsJson")
+                        .IsRequired()
+                        .HasMaxLength(-1)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("FirstSeenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("FirstSeenInExecutionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("LastSeenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PromptVersion")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<bool>("SourceContentChanged")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<int>("TimesSeen")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("CycleId", "FactsFingerprint")
+                        .IsUnique();
+
+                    b.ToTable("CycleRevisions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CycleRevisions_Seen", "[TimesSeen] >= 1 AND [LastSeenAt] >= [FirstSeenAt]");
+                        });
+                });
+
             modelBuilder.Entity("Raah.Domain.Entities.CycleSource", b =>
                 {
                     b.Property<Guid>("CycleId")
@@ -482,8 +545,15 @@ namespace Raah.Infrastructure.Persistence.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
 
+                    b.Property<string>("PromptVersion")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<Guid>("SourceId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -1043,6 +1113,17 @@ namespace Raah.Infrastructure.Persistence.Migrations
                     b.Navigation("Plan");
                 });
 
+            modelBuilder.Entity("Raah.Domain.Entities.CycleRevision", b =>
+                {
+                    b.HasOne("Raah.Domain.Entities.OpportunityCycle", "Cycle")
+                        .WithMany("Revisions")
+                        .HasForeignKey("CycleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cycle");
+                });
+
             modelBuilder.Entity("Raah.Domain.Entities.CycleSource", b =>
                 {
                     b.HasOne("Raah.Domain.Entities.OpportunityCycle", "Cycle")
@@ -1239,6 +1320,8 @@ namespace Raah.Infrastructure.Persistence.Migrations
                     b.Navigation("Evidence");
 
                     b.Navigation("Requirements");
+
+                    b.Navigation("Revisions");
 
                     b.Navigation("Sources");
 

@@ -20,6 +20,7 @@ public class RaahDbContext(DbContextOptions<RaahDbContext> options) : DbContext(
     public DbSet<ExtractedEvidence> ExtractedEvidence => Set<ExtractedEvidence>();
     public DbSet<EligibilityRequirement> EligibilityRequirements => Set<EligibilityRequirement>();
     public DbSet<VerificationResult> VerificationResults => Set<VerificationResult>();
+    public DbSet<CycleRevision> CycleRevisions => Set<CycleRevision>();
     public DbSet<AgentExecution> AgentExecutions => Set<AgentExecution>();
     public DbSet<AgentExecutionStep> AgentExecutionSteps => Set<AgentExecutionStep>();
     public DbSet<EligibilityEvaluation> EligibilityEvaluations => Set<EligibilityEvaluation>();

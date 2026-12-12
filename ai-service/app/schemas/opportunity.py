@@ -183,6 +183,8 @@ class OpportunityCycleRecord(ApiModel):
     requirements: GroupNode | None = None
     data_origin: DataOrigin = DataOrigin.LIVE
     verification: VerificationResult
+    # Provenance (Gate 2c): which extraction prompt produced these facts. None for records made before 2026-12-12.
+    extraction_prompt_version: str | None = Field(default=None, max_length=40)
 
     @model_validator(mode="after")
     def _dates(self) -> "OpportunityCycleRecord":

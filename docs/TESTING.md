@@ -93,5 +93,10 @@ and limits, validation failures, safe YAML loading, never-inferred rule referenc
 Client 66 = 49 + 17 intake-status/deadline/card tests, Integration 68). Build: 0 compiler warnings, 12 NU1903 package advisory
 warnings (F-13).
 
+2026-12-12 (Gate 2c): pytest 539 passed (+1 prompt version on records). .NET 176 passed (Integration 77 = 68 + 9: revision kept
+and cycle unchanged, same version counted once, rewording/order/case is not a change, reviewed revision not re-flagged, evidence
+prompt version and verification time for Verified vs NeedsReview, and `CycleFactsTests` comparison rules). Migration exercised on
+`RaahAi_Test` by the fixture and applied to `RaahAi`.
+
 ## Known failing tests
 None.

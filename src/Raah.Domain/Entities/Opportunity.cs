@@ -51,6 +51,7 @@ public class OpportunityCycle : Entity, IAuditable
     public ICollection<EligibilityRequirement> Requirements { get; set; } = [];
     public ICollection<ExtractedEvidence> Evidence { get; set; } = [];
     public ICollection<VerificationResult> VerificationResults { get; set; } = [];
+    public ICollection<CycleRevision> Revisions { get; set; } = [];
 
     public bool IsExpired(DateOnly today) => ClosesOn is { } closes && closes < today;
 }
@@ -100,6 +101,13 @@ public class ExtractedEvidence : Entity
     public decimal? Confidence { get; set; }
     public DateTime CreatedAt { get; set; }
 
+    /// <summary>When the passage was matched verbatim against its source. Set only when every check of the cycle passed
+    /// (status Verified); null = not confirmed, or recorded before 2026-12-12.</summary>
+    public DateTime? VerifiedAt { get; set; }
+
+    /// <summary>Extraction prompt that produced the passage, e.g. "extraction.v3". Null for rows recorded before 2026-12-12.</summary>
+    public string? PromptVersion { get; set; }
+
     public OpportunityCycle Cycle { get; set; } = null!;
     public OpportunitySource Source { get; set; } = null!;
 }
@@ -125,6 +133,41 @@ public class EligibilityRequirement : Entity
     public EligibilityRequirement? Parent { get; set; }
     public ICollection<EligibilityRequirement> Children { get; set; } = [];
     public ExtractedEvidence? Evidence { get; set; }
+}
+
+/// <summary>Backend-only (not shared with the AI service). Review of a revision is a later, controlled step.</summary>
+public enum CycleRevisionStatus { PendingReview, Accepted, Rejected }
+
+/// <summary>A later reading of an existing cycle whose facts (dates, link, documents, requirements) differ from the stored ones.
+/// The stored cycle is never overwritten; the difference is kept here for review. One row per distinct version: seeing the
+/// same version again only updates <see cref="LastSeenAt"/> and <see cref="TimesSeen"/>.</summary>
+public class CycleRevision : Entity
+{
+    public Guid CycleId { get; set; }
+
+    /// <summary>Run that first saw this version. A provenance pointer, deliberately not a foreign key: runs are deleted with their
+    /// owner's account, knowledge is not.</summary>
+    public Guid? FirstSeenInExecutionId { get; set; }
+
+    /// <summary>Hex SHA-256 of the canonical facts; unique per cycle.</summary>
+    public string FactsFingerprint { get; set; } = string.Empty;
+
+    /// <summary>The cycle as read (AI service JSON), for review.</summary>
+    public string FactsJson { get; set; } = "{}";
+
+    /// <summary>JSON array of readable differences from the stored cycle, e.g. "closing date: not stated -> 2027-01-31".</summary>
+    public string ChangesJson { get; set; } = "[]";
+
+    /// <summary>True when a source page's content fingerprint differs from the one stored before this reading.</summary>
+    public bool SourceContentChanged { get; set; }
+
+    public string? PromptVersion { get; set; }
+    public CycleRevisionStatus Status { get; set; } = CycleRevisionStatus.PendingReview;
+    public DateTime FirstSeenAt { get; set; }
+    public DateTime LastSeenAt { get; set; }
+    public int TimesSeen { get; set; } = 1;
+
+    public OpportunityCycle Cycle { get; set; } = null!;
 }
 
 public class VerificationResult : Entity

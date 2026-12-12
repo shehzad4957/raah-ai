@@ -72,9 +72,26 @@ internal sealed class ExtractedEvidenceConfiguration : IEntityTypeConfiguration<
         b.Property(x => x.Passage).HasMaxLength(4000).IsRequired();
         b.Property(x => x.Locator).HasMaxLength(200);
         b.Property(x => x.Confidence).HasPrecision(3, 2);
+        b.Property(x => x.PromptVersion).HasMaxLength(40);
         b.HasIndex(x => new { x.CycleId, x.FieldName });
         b.HasOne(x => x.Cycle).WithMany(c => c.Evidence).HasForeignKey(x => x.CycleId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(x => x.Source).WithMany().HasForeignKey(x => x.SourceId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class CycleRevisionConfiguration : IEntityTypeConfiguration<CycleRevision>
+{
+    public void Configure(EntityTypeBuilder<CycleRevision> b)
+    {
+        b.ToTable("CycleRevisions");
+        b.Property(x => x.FactsFingerprint).HasMaxLength(64).IsFixedLength().IsUnicode(false).IsRequired();
+        b.Property(x => x.FactsJson).HasMaxLength(-1).IsRequired();
+        b.Property(x => x.ChangesJson).HasMaxLength(-1).IsRequired();
+        b.Property(x => x.PromptVersion).HasMaxLength(40);
+        b.HasIndex(x => new { x.CycleId, x.FactsFingerprint }).IsUnique();
+        b.HasIndex(x => x.Status);
+        b.HasOne(x => x.Cycle).WithMany(c => c.Revisions).HasForeignKey(x => x.CycleId).OnDelete(DeleteBehavior.Cascade);
+        b.ToTable(t => t.HasCheckConstraint("CK_CycleRevisions_Seen", "[TimesSeen] >= 1 AND [LastSeenAt] >= [FirstSeenAt]"));
     }
 }
 

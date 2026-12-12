@@ -110,7 +110,7 @@ must occur contiguously (typography-insensitive, paraphrase-sensitive); < 2 word
 | NoConflicts | same name from different sources with different deadline or min %/marks | NeedsReview |
 
 Precedence: Rejected > Expired > RecheckRequired > NeedsReview > Verified. Unknown deadline is not a failure ("deadline not stated").
-`build_record` creates the stored `OpportunityRecord`; missing name → page title, missing sponsor → registered publisher, missing cycle →
+`build_record` creates the stored `OpportunityRecord` (with `extractionPromptVersion` since Gate 2c); missing name → page title, missing sponsor → registered publisher, missing cycle →
 `unlabelled-<content hash>`, missing type → null (never guessed).
 
 ## Eligibility engine (implemented, Phase 7 — deterministic, `app/eligibility/engine.py`, version 1.0.0)

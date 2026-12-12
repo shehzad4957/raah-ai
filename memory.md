@@ -9,7 +9,10 @@
 - 2026-12-12 Gate 2b done (approved, D-044): `Display.IntakeStatus` (Upcoming/Open/Closed/Unknown at viewing time) + card badge,
   upcoming deadline says "Opens …"; freshness only in policies.yaml, .NET `CachedRecordsLookback` 90 days. pytest 538, .NET 167.
   New finding F-13: NU1903 advisories on Microsoft.Extensions.Validation 10.0.15 / Microsoft.Bcl.Cryptography 10.0.2 (Gate 5c).
-  Next: Gate 2c provenance on change (needs EF migration approval). D-042 (lease worker) still Proposed.
+- 2026-12-12 Gate 2c done (approved, D-045): `CycleFacts` + `CycleRevisions` table, evidence `VerifiedAt`/`PromptVersion`,
+  record `extractionPromptVersion`; migration `CycleRevisionsAndEvidenceProvenance` applied to `RaahAi` (verified, data unchanged).
+  pytest 539, .NET 176. Doc: docs/EVIDENCE_PROVENANCE.md. Not built: revision review API/screen (roadmap 2c-r).
+  Next: Gate 2d knowledge reuse from tables (approval). D-042 (lease worker) still Proposed.
 
 ## Earlier state (2026-11-23)
 - Plan: Agentic Navigator brief (docs/ROADMAP.md). Stack unchanged; SQL Server kept (D-002).

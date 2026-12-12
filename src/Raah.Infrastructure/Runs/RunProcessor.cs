@@ -147,11 +147,33 @@ internal sealed class RunProcessor(
         var report = data.Deserialize<AiReport>(AiJson.Options) ?? throw new JsonException("empty report");
         await writer.WriteAsync(run, report, ct);
         run.State = report.State;
-        run.ResultJson = data.GetRawText();
+        run.ResultJson = WithNotes(data.GetRawText(), writer.ChangeNotes);
         run.CompletedAt = Now;
         run.Error = null;
         // One SaveChanges = one database transaction: the report's rows and the terminal state commit together or not at all.
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Adds the writer's notes (official details changed since stored, Gate 2c) to the report the student sees.</summary>
+    private static string WithNotes(string reportJson, IReadOnlyList<string> notes)
+    {
+        if (notes.Count == 0 || JsonNode.Parse(reportJson) is not JsonObject report)
+        {
+            return reportJson;
+        }
+
+        if (report["notes"] is not JsonArray list)
+        {
+            list = [];
+            report["notes"] = list;
+        }
+
+        foreach (var note in notes)
+        {
+            list.Add(note);
+        }
+
+        return report.ToJsonString();
     }
 
     private async Task FailAsync(AgentExecution run, string message)

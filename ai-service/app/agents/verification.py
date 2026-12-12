@@ -45,7 +45,7 @@ def verify(extracted: ExtractedOpportunity, documents: dict[str, SourceText], re
 
 
 def build_record(extracted: ExtractedOpportunity, documents: dict[str, SourceText], registry: SourceRegistry,
-                 verification: VerificationResult) -> OpportunityRecord:
+                 verification: VerificationResult, prompt_version: str | None = None) -> OpportunityRecord:
     primary_url = extracted.source_urls[0]
     primary = documents.get(primary_url)
     source = registry.source_for_url(primary_url)
@@ -69,6 +69,7 @@ def build_record(extracted: ExtractedOpportunity, documents: dict[str, SourceTex
         requirements=extracted.requirements,
         data_origin=DataOrigin.LIVE,
         verification=verification,
+        extraction_prompt_version=prompt_version,
     )
     sources = [
         SourceDocument(
@@ -134,7 +135,7 @@ class VerificationAgent:
             extracted, dropped_notes = drop_unverified_labels(extracted, documents)
             report.notes += [f"{label}: {n}" for n in dropped_notes]
             result = verify(extracted, documents, self._registry, now, conflicts.get(i, []), self._freshness)
-            record = build_record(extracted, documents, self._registry, result)
+            record = build_record(extracted, documents, self._registry, result, extraction.prompt_version)
             report.opportunities.append(VerifiedOpportunity(record=record, extracted=extracted))
             failed = [c for c in result.checks if not c.passed]
             step.succeed(f"{result.status}: {len(result.checks) - len(failed)}/{len(result.checks)} checks passed"

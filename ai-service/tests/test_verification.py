@@ -6,6 +6,7 @@ from app.agents.extraction import convert, source_from_page
 from app.agents.verification import VerificationAgent, build_record, slugify, verify
 from app.schemas.enums import StepStatus, VerificationCheckName, VerificationStatus
 from app.schemas.extraction import ExtractionResult, LlmCondition, LlmDocument, LlmExtraction, SourceText, TextSegment
+from app.schemas.opportunity import OpportunityRecord
 from app.sources.registry import get_registry
 from app.verification.checks import find_conflicts
 from app.verification.evidence import DocumentIndex
@@ -244,3 +245,17 @@ def test_a_paraphrased_requirement_quote_still_needs_review() -> None:
     report = VerificationAgent(get_registry(), StepRecorder(), now=lambda: NOW).run(extraction)
 
     assert report.opportunities[0].record.cycle.verification.status == VerificationStatus.NEEDS_REVIEW
+
+
+def test_record_carries_the_extraction_prompt_version_and_old_records_still_load() -> None:
+    source = criteria_source()
+    extracted, _ = convert(GOOD, source)
+    extraction = ExtractionResult(model="fake", prompt_version="extraction.v3", documents=[source], extracted=[extracted])
+
+    record = VerificationAgent(get_registry(), StepRecorder(), now=lambda: NOW).run(extraction).opportunities[0].record
+
+    assert record.cycle.extraction_prompt_version == "extraction.v3"
+    wire = record.model_dump(mode="json", by_alias=True)
+    assert wire["cycle"]["extractionPromptVersion"] == "extraction.v3"
+    del wire["cycle"]["extractionPromptVersion"]  # a record saved before Gate 2c (cached records come back from .NET)
+    assert OpportunityRecord.model_validate(wire).cycle.extraction_prompt_version is None

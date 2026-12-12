@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -299,6 +300,130 @@ public sealed class ProfileAndRunTests(RaahApiFactory factory)
         Assert.Contains("server restart", run.Error);
     }
 
+    // ---- Gate 2c: provenance when an official page changes (D-045) -----------------------------------------------------
+
+    private async Task<(HttpClient Client, string Label)> StoredCycleAsync(Reading first)
+    {
+        var label = $"Intake {Guid.NewGuid():N}"[..20]; // a stated cycle label: a later reading of the page keeps it
+        factory.AiService.Script = request => HappyStream(request, label, first);
+        var client = await TestUsers.SignedInClientAsync(factory);
+        await client.PutAsJsonAsync("/api/v1/profile", DemoProfile);
+        await PollUntilTerminalAsync(client, await StartAsync(client));
+        return (client, label);
+    }
+
+    private async Task<(Guid RunId, JsonElement Status)> ReadAgainAsync(HttpClient client, string label, Reading reading)
+    {
+        factory.AiService.Script = request => HappyStream(request, label, reading);
+        var runId = await StartAsync(client);
+        return (runId, await PollUntilTerminalAsync(client, runId));
+    }
+
+    private async Task<OpportunityCycle> CycleAsync(string label)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<RaahDbContext>();
+        return await db.OpportunityCycles.AsNoTracking().Include(c => c.Requirements).Include(c => c.VerificationResults)
+            .Include(c => c.Revisions).Include(c => c.Evidence).SingleAsync(c => c.CycleLabel == label);
+    }
+
+    private static readonly Reading Changed = new(MinPercentage: 60.0, ClosesOn: "2027-01-31", ContentHash: new string('b', 64),
+                                                 PromptVersion: "extraction.v3");
+
+    [Fact]
+    public async Task Changed_official_details_are_kept_as_a_revision_and_never_overwrite_the_stored_cycle()
+    {
+        var (client, label) = await StoredCycleAsync(new Reading(ContentHash: new string('a', 64)));
+
+        var (runId, status) = await ReadAgainAsync(client, label, Changed);
+
+        var cycle = await CycleAsync(label);
+        Assert.Contains("\"value\":50", cycle.Requirements.Single(r => r.ConditionType == ConditionType.MinPercentage).ValueJson);
+        Assert.Null(cycle.ClosesOn); // the stored cycle is unchanged
+        Assert.Equal(VerificationStatus.NeedsReview, cycle.VerificationStatus);
+        var latest = cycle.VerificationResults.OrderBy(v => v.CheckedAt).Last();
+        Assert.Equal(VerificationStatus.NeedsReview, latest.Status);
+        Assert.Contains("kept as a revision for review", latest.ConflictsJson);
+
+        var revision = Assert.Single(cycle.Revisions);
+        Assert.Equal(CycleRevisionStatus.PendingReview, revision.Status);
+        Assert.Equal(runId, revision.FirstSeenInExecutionId);
+        Assert.True(revision.SourceContentChanged);
+        Assert.Equal("extraction.v3", revision.PromptVersion);
+        Assert.Contains("2027-01-31", revision.FactsJson);
+        var changes = JsonSerializer.Deserialize<List<string>>(revision.ChangesJson)!;
+        Assert.Contains("closing date: not stated -> 2027-01-31", changes);
+        Assert.Contains(changes, c => c.StartsWith("requirement no longer stated: MinPercentage Gte", StringComparison.Ordinal) && c.Contains("value:50"));
+        Assert.Contains(changes, c => c.StartsWith("requirement added: MinPercentage Gte", StringComparison.Ordinal) && c.Contains("value:60"));
+
+        var notes = status.GetProperty("report").GetProperty("notes").EnumerateArray().Select(n => n.GetString()!).ToList();
+        Assert.Contains("Web search was not used.", notes); // the AI service's own notes are kept
+        Assert.Contains(notes, n => n.StartsWith("NEST Scholarships: the official source now states different details", StringComparison.Ordinal)
+                                    && n.Contains("closing date: not stated -> 2027-01-31"));
+    }
+
+    [Fact]
+    public async Task The_same_changed_version_seen_again_is_counted_not_duplicated()
+    {
+        var (client, label) = await StoredCycleAsync(new Reading());
+
+        await ReadAgainAsync(client, label, Changed);
+        await ReadAgainAsync(client, label, Changed);
+
+        var revision = Assert.Single((await CycleAsync(label)).Revisions);
+        Assert.Equal(2, revision.TimesSeen);
+        Assert.True(revision.LastSeenAt >= revision.FirstSeenAt);
+        Assert.False(revision.SourceContentChanged); // the first reading stored no page fingerprint: change unknown, not assumed
+    }
+
+    [Fact]
+    public async Task Same_facts_in_other_wording_case_or_order_are_not_a_change()
+    {
+        var (client, label) = await StoredCycleAsync(new Reading());
+
+        var (_, status) = await ReadAgainAsync(client, label, new Reading(Reworded: true));
+
+        var cycle = await CycleAsync(label);
+        Assert.Empty(cycle.Revisions);
+        Assert.Equal(VerificationStatus.Verified, cycle.VerificationStatus);
+        Assert.DoesNotContain(status.GetProperty("report").GetProperty("notes").EnumerateArray(),
+            n => n.GetString()!.Contains("now states different details"));
+    }
+
+    [Fact]
+    public async Task A_revision_already_reviewed_is_not_flagged_again()
+    {
+        var (client, label) = await StoredCycleAsync(new Reading());
+        await ReadAgainAsync(client, label, Changed);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<RaahDbContext>();
+            var stored = await db.CycleRevisions.SingleAsync(r => r.Cycle.CycleLabel == label);
+            stored.Status = CycleRevisionStatus.Rejected; // a reviewer dismissed it (review workflow is a later gate)
+            await db.SaveChangesAsync();
+        }
+
+        await ReadAgainAsync(client, label, Changed);
+
+        var cycle = await CycleAsync(label);
+        Assert.Equal(VerificationStatus.Verified, cycle.VerificationStatus);
+        Assert.Equal(2, Assert.Single(cycle.Revisions).TimesSeen);
+    }
+
+    [Theory]
+    [InlineData("Verified", true)]
+    [InlineData("NeedsReview", false)]
+    public async Task Evidence_records_its_prompt_version_and_verification_time(string verification, bool verified)
+    {
+        var (_, label) = await StoredCycleAsync(new Reading(PromptVersion: "extraction.v3", Status: verification));
+
+        var evidence = (await CycleAsync(label)).Evidence;
+
+        Assert.NotEmpty(evidence);
+        Assert.All(evidence, e => Assert.Equal("extraction.v3", e.PromptVersion));
+        Assert.All(evidence, e => Assert.Equal(verified, e.VerifiedAt is not null));
+    }
+
     // ---- helpers --------------------------------------------------------------------------------------------------
 
     private static async Task<Guid> StartAsync(HttpClient client)
@@ -324,13 +449,23 @@ public sealed class ProfileAndRunTests(RaahApiFactory factory)
         throw new TimeoutException($"run {runId} did not finish");
     }
 
+    /// <summary>A distinct source per test (the URL hash is unique in the database), so tests never share a page's fingerprint.</summary>
+    private static string UrlHashFor(string label) => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(label)));
+
     private static string Step(int sequence, string state, string agent, string status) => JsonSerializer.Serialize(new
     {
         type = "step",
         data = new { sequence, state, agent, tool = (string?)null, status, startedAt = DateTime.UtcNow, durationMs = 5, sourceUrls = new[] { SourceUrl } },
     }, Camel);
 
-    private static IEnumerable<string> HappyStream(JsonDocument request, string label)
+    /// <summary>Optional overrides describe a later reading of the same cycle (Gate 2c): different facts, different wording or
+    /// order (same facts), a changed page fingerprint, the extraction prompt version or a verification status.</summary>
+    private sealed record Reading(double MinPercentage = 50.0, string? ClosesOn = null, string? ContentHash = null, string? PromptVersion = null,
+                                  bool Reworded = false, string Status = "Verified");
+
+    private static IEnumerable<string> HappyStream(JsonDocument request, string label) => HappyStream(request, label, new Reading());
+
+    private static IEnumerable<string> HappyStream(JsonDocument request, string label, Reading reading)
     {
         var runId = request.RootElement.GetProperty("runId").GetString()!;
         yield return Step(1, "DiscoveryRunning", "Discovery", "Started");
@@ -352,7 +487,7 @@ public sealed class ProfileAndRunTests(RaahApiFactory factory)
                         opportunityType = (string?)null, country = "Pakistan",
                         cycle = new
                         {
-                            cycleLabel = label, targetLevel = (string?)null, opensOn = (string?)null, closesOn = (string?)null, applicationUrl = (string?)null,
+                            cycleLabel = label, targetLevel = (string?)null, opensOn = (string?)null, closesOn = reading.ClosesOn, applicationUrl = (string?)null,
                             procedure = Array.Empty<string>(),
                             requiredDocuments = new[] { new { name = "Attested certificates", evidence } },
                             requirements = new
@@ -361,22 +496,24 @@ public sealed class ProfileAndRunTests(RaahApiFactory factory)
                                 children = new object[]
                                 {
                                     new { nodeType = "Condition", conditionType = "Domicile", @operator = "In",
-                                          value = new { kind = "text_set", values = new[] { "Gilgit-Baltistan" } },
-                                          description = "Applicant must be a citizen of Gilgit-Baltistan", isMandatory = true, evidence },
+                                          value = new { kind = "text_set", values = new[] { reading.Reworded ? "gilgit-baltistan " : "Gilgit-Baltistan" } },
+                                          description = reading.Reworded ? "Must hold GB citizenship" : "Applicant must be a citizen of Gilgit-Baltistan",
+                                          isMandatory = true, evidence },
                                     new { nodeType = "Condition", conditionType = "MinPercentage", @operator = "Gte",
-                                          value = new { kind = "number", value = 50.0, unit = "percent" },
+                                          value = new { kind = "number", value = reading.MinPercentage, unit = "percent" },
                                           description = "50% Marks in HSSC", isMandatory = true, evidence = (object?)null },
                                     new { nodeType = "Condition", conditionType = "Other", @operator = (string?)null, value = (object?)null,
                                           description = "University criteria apply", isMandatory = true, evidence = (object?)null },
-                                },
+                                }.ReversedIf(reading.Reworded),
                             },
                             dataOrigin = "Live",
-                            verification = new { status = "Verified", checks = Array.Empty<object>(), conflicts = Array.Empty<string>(), checkedAt = DateTime.UtcNow },
+                            verification = new { status = reading.Status, checks = Array.Empty<object>(), conflicts = Array.Empty<string>(), checkedAt = DateTime.UtcNow },
+                            extractionPromptVersion = reading.PromptVersion,
                         },
                         sources = new[]
                         {
-                            new { url = SourceUrl, urlHash = new string('a', 63) + label.Length % 10, domain = "www.doecgb.gov.pk",
-                                  title = "NEST Scholarships Criteria", contentType = "text/html", contentHash = (string?)null,
+                            new { url = SourceUrl, urlHash = UrlHashFor(label), domain = "www.doecgb.gov.pk",
+                                  title = "NEST Scholarships Criteria", contentType = "text/html", contentHash = reading.ContentHash,
                                   publishedOn = (string?)null, retrievedAt = DateTime.UtcNow, reachable = true, failureReason = (string?)null },
                         },
                     },
@@ -403,4 +540,10 @@ public sealed class ProfileAndRunTests(RaahApiFactory factory)
         };
         yield return JsonSerializer.Serialize(new { type = "report", data = report }, Camel);
     }
+}
+
+internal static class ReadingOrder
+{
+    /// <summary>The same requirements in reverse order: a reading that differs only in order must not count as a change.</summary>
+    public static object[] ReversedIf(this object[] items, bool reverse) => reverse ? items.Reverse().ToArray() : items;
 }
